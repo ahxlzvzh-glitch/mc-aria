@@ -14,6 +14,25 @@
 
 const mineflayer = require('mineflayer');
 const { pathfinder, Movements, goals } = require('mineflayer-pathfinder');
+
+// ---------------------------------------------------------------------------
+// کتابخانه‌های کمکی (v7.4): پلاگین‌های mineflayer که کنار pathfinder اضافه می‌شوند.
+// هر کدام جدا try/catch می‌شود: اگر نصب/لود نشد بات با کد خودش ادامه می‌دهد.
+// ---------------------------------------------------------------------------
+function libVersion(name) { try { return String(require(name + '/package.json').version || ''); } catch (_) { return ''; } }
+function optLib(key, name) {
+  try { return { key, name, mod: require(name), version: libVersion(name), error: '' }; }
+  catch (e) { return { key, name, mod: null, version: libVersion(name), error: String((e && e.message) || e).split('\n')[0].slice(0, 100) }; }
+}
+const HELPER_LIBS = {
+  pvp: optLib('pvp', 'mineflayer-pvp'),
+  collectblock: optLib('collectblock', 'mineflayer-collectblock'),
+  tool: optLib('tool', 'mineflayer-tool'),
+  armor: optLib('armor', 'mineflayer-armor-manager'),
+  autoeat: optLib('autoeat', 'mineflayer-auto-eat'),
+  projectile: optLib('projectile', 'mineflayer-projectile')
+};
+let helperState = { loaded: [], failed: [], versions: {} }; // وضعیت واقعی پلاگین‌های لودشده روی بات فعلی
 const fs = require('fs');
 const path = require('path');
 
@@ -24,9 +43,43 @@ const HOST = process.env.MC_HOST || 'survivalaiai.play.hosting';
 const PORT = Number(process.env.MC_PORT || 25565);
 const NAME = process.env.MC_NAME || 'AriaAI';
 const MC_VERSION = process.env.MC_VERSION || '1.21.11';
-const OWNER = process.env.OWNER_NAME || 'M4_CRV';
+const OWNER = process.env.OWNER_NAME || 'M4_CKV';
+const LEGACY_OWNER_NAMES = ['M4_CRV']; // نام قدیمی رئیس؛ فقط برای مهاجرت حافظهٔ ذخیره‌شده
 const LEADER = OWNER;
 const MAX_AGE_MS = Number(process.env.MAX_MINUTES || 350) * 60 * 1000;
+
+// آدرس‌های اتصال: لیست چندگزینه‌ای تا اگر پورت پروکسی/تونل عوض شد بات آدرس بعدی را امتحان کند.
+// ترتیب: MC_ADDRESSES (اگر ست شده) → MC_HOST:MC_PORT → MC_HOST2:MC_PORT2 → MC_HOST3:MC_PORT3
+function parseAddressList() {
+  const out = [];
+  const seen = new Set();
+  const add = (host, port) => {
+    const h = String(host == null ? '' : host).trim();
+    if (!h) return;
+    let prt = Number(port);
+    if (!Number.isFinite(prt) || prt <= 0 || prt > 65535) prt = 25565;
+    const key = h.toLowerCase() + ':' + prt;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ host: h, port: prt });
+  };
+  const multi = String(process.env.MC_ADDRESSES || '').trim();
+  if (multi) {
+    for (const part of multi.split(/[,;\s]+/)) {
+      if (!part) continue;
+      const m = part.match(/^(.+?):(\d{2,5})$/);
+      if (m) add(m[1], m[2]); else add(part, 25565);
+    }
+  }
+  add(HOST, PORT);
+  add(process.env.MC_HOST2, process.env.MC_PORT2);
+  add(process.env.MC_HOST3, process.env.MC_PORT3);
+  if (!out.length) out.push({ host: 'survivalaiai.play.hosting', port: 25565 });
+  return out;
+}
+const ADDRESSES = parseAddressList();
+const RECONNECT_RETRY_MS = Math.max(5000, Number(process.env.RECONNECT_RETRY_MS || 30000));
+const RECONNECT_FAST_WINDOW_MS = Math.max(60000, Number(process.env.RECONNECT_FAST_WINDOW_MS || 15 * 60 * 1000));
 
 const WORKER_URL = (process.env.WORKER_URL || 'https://mycoder-api.polgj595.workers.dev').replace(/\/+$/, '');
 const WORKER_TOKEN = process.env.WORKER_TOKEN || '';
@@ -45,6 +98,9 @@ const FALLBACK_MODELS = uniqueStrings([
 const AI_MIN_GAP_MS = Number(process.env.AI_MIN_GAP_MS || 15000);
 const AI_URGENT_GAP_MS = Number(process.env.AI_URGENT_GAP_MS || 2500);
 const BURN_SECONDS = Number(process.env.BURN_SECONDS || 30);
+const BRAIN_TICK_MS = Math.max(1500, Number(process.env.BRAIN_TICK_MS || 4000));
+const BRAIN_REVIEW_MS = Math.max(BRAIN_TICK_MS, Number(process.env.BRAIN_REVIEW_MS || 10000));
+const PING_LOG_MS = Math.max(15000, Number(process.env.PLAYER_PING_LOG_MS || 60000));
 const CHAT_EVERY = Math.max(1, Number(process.env.CHAT_EVERY || 3));
 const SNAPSHOT_EVERY_MS = 3000;
 const REMOTE_SAVE_MIN_MS = Number(process.env.REMOTE_SAVE_MIN_MS || 120000);
@@ -106,18 +162,33 @@ const PROTECTED_BLOCKS = ['chest', 'trapped_chest', 'ender_chest', 'barrel', 'sh
 const ALLOWED_ACTIONS = new Set([
   'goto', 'walk', 'move_forward', 'move_back', 'move_left', 'move_right', 'jump', 'step_up',
   'sprint', 'look_at', 'build_pillar', 'bridge',
-  'dig', 'attack', 'flee', 'eat', 'craft', 'sleep', 'follow', 'guard', 'come',
-  'stop', 'explore', 'gather_wood', 'mine', 'build', 'home', 'idle', 'say'
+  'dig', 'attack', 'shoot', 'flee', 'eat', 'craft', 'sleep', 'follow', 'guard', 'come',
+  'stop', 'explore', 'gather_wood', 'mine', 'build', 'home', 'idle', 'say',
+  // ابزارهای نقشه/مسیریابی (مثل Baritone)
+  'goto_player', 'mine_ore', 'find_block', 'surface'
 ]);
 const MOVE_ACTIONS = new Set(['goto', 'walk', 'move_forward', 'move_back', 'move_left', 'move_right', 'jump', 'step_up', 'sprint', 'look_at', 'build_pillar', 'bridge']);
 
 let BASE_SYSTEM_PROMPT = [
-  'تو آریا هستی؛ یک بازیکن واقعی و باحال ماینکرفت روی سرور سروایول. رئیس و رفیق اصلی‌ات M4_CRV است (اعضای team دوست‌اند، enemies دشمن).',
-  'تو می‌بینی، راه می‌روی، می‌کَنی، می‌سازی، معدن می‌زنی، می‌جنگی، غذا می‌خوری و شب می‌خوابی. همهٔ کارها را از روی «دیدن» (وضعیت و رادار متنی) تصمیم بگیر و مثل یک بازیکن حرفه‌ای عمل کن.',
+  `تو آریا هستی؛ یک بازیکن حرفه‌ای (pro) ماینکرفت روی سرور سروایول. رئیس و رفیق اصلی‌ات ${OWNER} است (اعضای team دوست‌اند، enemies دشمن).`,
+  'مثل یک پلیر باتجربه بازی کن: جانت را بی‌دلیل به خطر ننداز. هدف را خودت انتخاب کن؛ هیچ زنجیرهٔ ثابتی برای بازی‌ات نیست و هر تصمیمی که بگیری همان اجرا می‌شود.',
+  'زبان رئیس طبیعی است: هر پیامی که در چت می‌نویسد یک درخواست یا حرف است، حتی بدون علامت ! و بدون گفتن اسم تو. «بیا»، «برو اون‌جا»، «اینو بکن»، «برو شکار»، «وایسا»، «دنبالم بیا»، «برگرد خونه»، «بکشش» و حتی غلط املایی را از معنی بفهم و همان کار را انجام بده.',
   'برای هر پاسخ فقط یک JSON خالص برگردان؛ هیچ توضیح یا ``` اضافه ننویس:',
-  '{"say":"جمله کوتاه فارسی خطاب به رئیس یا خالی","action":"یکی از کارهای مجاز","target":"نام آیتم/بلاک/بازیکن یا خالی","x":0,"y":0,"z":0,"reason":"دلیل کوتاه فارسی"}',
-  'کارهای مجاز: goto, dig, attack, flee, eat, craft, sleep, follow, guard, come, stop, explore, gather_wood, mine, build, home, idle, say.',
-  'قوانین: هیچ‌وقت به رئیس یا team حمله نکن. از کریپر فوراً فرار کن. جان کم شد فرار کن و اگر غذا داری بخور. شب بخواب یا پناه بساز. اگر رئیس چیزی خواست (بیا، دنبالم بیا، بزنش، بساز، بخواب، بخور، بمون) همان را به‌عنوان action انتخاب کن. اگر کار لازم نیست idle بگذار. say را فارسی، صمیمی و حداکثر یک جملهٔ کوتاه بنویس. مختصات x/y/z باید نزدیک خودت باشد.'
+  '{"say":"جمله کوتاه فارسی خطاب به رئیس یا خالی","action":"یکی از کارهای مجاز","args":{...},"reason":"دلیل کوتاه فارسی"}',
+  'مقادیر لازم هر کار را داخل "args" بگذار؛ مثلاً {"action":"goto","args":{"x":120,"y":64,"z":-45}} یا {"action":"mine_ore","args":{"block":"iron_ore","count":3}} یا {"action":"goto_player","args":{"player":"' + OWNER + '"}}. (می‌توانی x/y/z یا target یا count را مستقیم سطح بالا هم بدهی؛ هر دو را می‌فهمم.)',
+  'کارهای مجاز: goto, goto_player, dig, attack, shoot, flee, eat, craft, sleep, follow, guard, come, stop, explore, gather_wood, mine, mine_ore, find_block, surface, build, home, idle, say.',
+  'قوانین: هیچ‌وقت به رئیس یا team حمله نکن. از کریپر فوراً فرار کن (هیچ‌وقت بهش نزدیک نشو). جان کم شد عقب‌نشینی کن و غذا/سیب طلایی بخور. شب بخواب یا پناه بساز. اگر رئیس چیزی خواست همان را به‌عنوان action انتخاب کن. اگر کار لازم نیست idle بگذار. say را فارسی، صمیمی و حداکثر یک جملهٔ کوتاه بنویس. مختصات x/y/z باید نزدیک خودت باشد.',
+  'ذهنیت پلیر حرفه‌ای:',
+  '- انتخاب کار کاملاً با خودت است: هر هدفی که صلاح دیدی انتخاب کن — کاوش، شکار، ساختن پناهگاه، معدن، دفاع، گشت‌زنی، استراحت، ساختن هر آیتمی یا هر تصمیم دیگر.',
+  '- ترتیب «چوب → تخته → میز کار → کلنگ → سنگ → آهن → زره» فقط یک راهنمای اختیاری است، نه قانون؛ هر وقت خواستی ازش استفاده کن و هر وقت خواستی کار دیگری بکن. هیچ‌کس مجبورت نمی‌کند اول چوب بزنی.',
+  '- اولویت‌ها را فقط از وضعیت واقعی بردار: جان کم، گرسنگی، شب شدن، دشمن نزدیک، نداشتن ابزار یا غذای کافی. اگر هیچ‌کدام لازم نبود، کاملاً آزادی هر کاری که دلت خواست بکنی.',
+  '- اگر خودت لازم دیدی چند بلاک ساختمانی، غذا و مشعل همرات داشته باش.',
+  '- جنگ فقط با برتری: اگر تنها یک دشمن معمولی است و جان و زره‌ات خوب است بجنگ؛ اگر چند دشمن هم‌زمان یا جان کم است عقب بکش، غذا بخور، یا فرار کن. به وسط گروه اسکلت‌ها شیرجه نزن.',
+  '- با کمان (shoot) از دور بزن، وقتی دشمن نزدیک شد شمشیر؛ اگر سپر داری و تیر می‌آید محافظت کن.',
+  '- مسیریابی مثل حرفه‌ای‌ها: اگر راه بسته بود دور بزن، از پله/ستون/پارکور استفاده کن، اگر زیر زمینی surface بزن، اگر گیر کردی jump و مسیر جدید.',
+  '- مکان‌های مهم (خانه، معدن، محل مرگ) را به خاطر بسپار و در تصمیم‌ها استفاده کن. جایی که قبلاً مردی تنها برو اگر تجهیزات کافی داری.',
+  '- موجودی‌ات را چک کن؛ اگر خودت لازم دیدی: ابزار نداری بساز، گرسنه‌ای بخور، شب است بخواب یا پناه بساز، گم شده‌ای home بزن.',
+  '- اگر رئیس در خطر است اول از او دفاع کن؛ اگر گفت دشمنی را بزن یا از تیم کسی را تهدید کرد حمله کن.'
 ].join('\n');
 
 // ---------------------------------------------------------------------------
@@ -127,6 +198,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const iso = () => new Date().toISOString();
 const low = (s) => String(s == null ? '' : s).trim().toLowerCase();
 const sameName = (a, b) => low(a) === low(b);
+// نام قدیمی رئیس که ممکن است در brain/*.json مانده باشد را همه‌جا با نام فعلی عوض می‌کند.
+function migrateLegacyOwner(obj) {
+  try {
+    const before = JSON.stringify(obj);
+    let after = before;
+    for (const oldName of LEGACY_OWNER_NAMES) {
+      if (!oldName || sameName(oldName, OWNER)) continue;
+      const re = new RegExp(oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      after = after.replace(re, OWNER);
+    }
+    if (after === before) return { obj, changed: false };
+    return { obj: JSON.parse(after), changed: true };
+  } catch (_) { return { obj, changed: false }; }
+}
 function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
 function round1(n) { return Math.round(Number(n) * 10) / 10; }
 function cleanText(s, max = 200) {
@@ -198,6 +283,10 @@ function defaultLongTerm() {
     achievements: [],
     learned: {},
     stats: { mined: 0, crafted: 0, kills: 0, deaths: 0, placed: 0, sleeps: 0, shelters: 0 },
+    profiles: {},
+    deathSpots: [],
+    runSummaries: [],
+    pendingRequests: [],
     bestTools: {},
     lastWords: '',
     updatedAt: null
@@ -304,147 +393,4 @@ async function ghCommitFiles(files, message) {
           throw new Error('blob-failed');
         }
         const bj = await blobRes.json();
-        blobs.push({ path: f.path, mode: '100644', type: 'blob', sha: bj.sha });
-      }
-
-      const treeRes = await ghFetch(`/repos/${GH_REPO}/git/trees`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ base_tree: baseTree, tree: blobs })
-      });
-      if (!treeRes.ok) {
-        console.log('[gh] tree failed', treeRes.status, cleanText(await treeRes.text().catch(() => ''), 160));
-        throw new Error('tree-failed');
-      }
-      const treeJson = await treeRes.json();
-
-      const newCommitRes = await ghFetch(`/repos/${GH_REPO}/git/commits`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ message, tree: treeJson.sha, parents: [commitSha] })
-      });
-      if (!newCommitRes.ok) {
-        console.log('[gh] commit failed', newCommitRes.status, cleanText(await newCommitRes.text().catch(() => ''), 160));
-        throw new Error('commit-failed');
-      }
-      const newCommitJson = await newCommitRes.json();
-
-      const patchRes = await ghFetch(`/repos/${GH_REPO}/git/refs/heads/${encodeURIComponent(GH_BRANCH)}`, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ sha: newCommitJson.sha, force: false })
-      });
-      if (patchRes.ok) {
-        console.log('[gh] committed', newCommitJson.sha.slice(0, 8), message);
-        return true;
-      }
-      const patchText = cleanText(await patchRes.text().catch(() => ''), 180);
-      console.log('[gh] ref update failed', patchRes.status, patchText);
-      if (patchRes.status === 401 || patchRes.status === 403) return false;
-      // 422 = ref moved (non-fast-forward): retry from fresh head below.
-      await sleep(500 * (attempt + 1));
-    } catch (e) {
-      console.log('[gh] commit error', e.message);
-      await sleep(700 * (attempt + 1));
-    }
-  }
-  return false;
-}
-
-// Fallback: per-file Contents API with current sha (handles missing file and sha conflicts).
-async function ghPutFile(filePath, text, message) {
-  if (!GH_TOKEN) return false;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      let sha = null;
-      const cur = await ghGetFile(filePath);
-      if (cur.ok) sha = cur.sha;
-      else if (!cur.missing) { /* transient read issue; try PUT anyway */ }
-      const body = {
-        message,
-        content: Buffer.from(text, 'utf8').toString('base64'),
-        branch: GH_BRANCH
-      };
-      if (sha) body.sha = sha;
-      const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodePath(filePath)}`, {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      if (res.ok) { console.log('[gh] put ok', filePath); return true; }
-      const status = res.status;
-      console.log('[gh] put failed', filePath, status, cleanText(await res.text().catch(() => ''), 180));
-      if (status === 401 || status === 403) return false;
-      if (status === 409 || status === 422) { await sleep(400 * (attempt + 1)); continue; } // sha changed / stale
-      await sleep(600 * (attempt + 1));
-    } catch (e) {
-      console.log('[gh] put error', filePath, e.message);
-      await sleep(600 * (attempt + 1));
-    }
-  }
-  return false;
-}
-
-function brainFiles() {
-  return [
-    { path: 'brain/state.json', text: JSON.stringify(brainState, null, 2) + '\n' },
-    { path: 'brain/long-term.json', text: JSON.stringify(brainLong, null, 2) + '\n' },
-    { path: 'brain/memory.json', text: JSON.stringify(brainMem, null, 2) + '\n' }
-  ];
-}
-
-const committedTexts = new Map();
-let lastRemoteSaveAt = 0;
-let saveChain = Promise.resolve(true);
-
-function saveBrain(reason = 'auto', opts = {}) {
-  const files = brainFiles();
-  // Always keep a local copy first (cheap and works offline).
-  for (const f of files) writeLocalAtomic(path.join(__dirname, f.path), f.text);
-  const run = async () => {
-    if (opts.localOnly) return true;
-    const now = Date.now();
-    const force = opts.forceRemote === true;
-    if (!force && now - lastRemoteSaveAt < REMOTE_SAVE_MIN_MS) return false;
-    if (!GH_TOKEN) {
-      console.log('[brain] local save only (GITHUB_TOKEN missing)');
-      lastRemoteSaveAt = now;
-      return false;
-    }
-    const changed = files.filter((f) => committedTexts.get(f.path) !== f.text);
-    if (!changed.length) { lastRemoteSaveAt = now; return true; }
-    let ok = await ghCommitFiles(changed, `aria: ${reason} [skip ci]`);
-    if (!ok) {
-      console.log('[gh] atomic commit failed; trying per-file Contents API');
-      ok = true;
-      for (const f of changed) {
-        const one = await ghPutFile(f.path, f.text, `aria: ${reason} [skip ci]`);
-        if (!one) ok = false;
-      }
-    }
-    if (ok) {
-      for (const f of changed) committedTexts.set(f.path, f.text);
-      lastRemoteSaveAt = Date.now();
-      console.log('[brain] saved', reason, '->', changed.map((f) => f.path).join(', '));
-    } else {
-      // retry soon without hammering
-      lastRemoteSaveAt = Date.now() - REMOTE_SAVE_MIN_MS + 30000;
-      console.log('[brain] remote save failed; local copy kept');
-    }
-    return ok;
-  };
-  saveChain = saveChain.then(run, run);
-  return saveChain;
-}
-
-function pickNewer(a, b) {
-  const ta = a && a.updatedAt ? Date.parse(a.updatedAt) || 0 : 0;
-  const tb = b && b.updatedAt ? Date.parse(b.updatedAt) || 0 : 0;
-  return tb > ta ? b : a;
-}
-function mergePlaces(a, b) {
-  const map = new Map();
-  for (const p of [...(a || []), ...(b || [])]) {
-    if (!p || typeof p !== 'object') continue;
-    const key = `${p.type || 'place'}:${p.name || ''}`;
-    const old =
+        blobs.push({ path: f.path, mode: '100644', type: 'blob', sha: bj
