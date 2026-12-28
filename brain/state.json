@@ -4,44 +4,46 @@
   "owner": "M4_CKV",
   "runCount": 3,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T09:08:58.839Z",
+  "lastSeen": "2026-12-28T09:12:05.670Z",
   "lastRunEnd": null,
   "position": {
-    "x": 11,
-    "y": 99,
-    "z": -20
+    "x": 33,
+    "y": 98,
+    "z": -13
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 1,
+  "health": 2,
   "food": 17,
-  "heldItem": null,
+  "heldItem": "oak_log",
   "armor": [],
-  "inventory": {},
+  "inventory": {
+    "oak_log": 2
+  },
   "currentGoal": "gather_wood",
   "mode": "free",
   "stats": {
-    "mined": 0,
+    "mined": 2,
     "crafted": 0,
     "kills": 0,
-    "deaths": 1,
+    "deaths": 2,
     "placed": 0,
-    "chats": 14,
+    "chats": 44,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T09:08:58.839Z",
+  "updatedAt": "2026-12-28T09:12:05.670Z",
   "parallel": {
-    "now": "بدن: فرار + فکر و تصمیم: فکر کردن",
+    "now": "بدن: فرار + جواب چت: پاسخ هوشمند",
     "lanes": [
-      "brain",
+      "chat",
       "body"
     ],
     "queue": [],
-    "preempted": 2,
-    "completed": 3,
+    "preempted": 5,
+    "completed": 10,
     "aiActive": 1,
     "aiTotalCalls": 0
   }

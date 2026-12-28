@@ -8,20 +8,24 @@
   "enemies": [],
   "places": [],
   "rules": [],
-  "achievements": [],
+  "achievements": [
+    "اولین چوب‌ها رو جمع کردم"
+  ],
   "learned": {
     "gather_wood": {
       "ok": 0,
-      "fail": 1,
+      "fail": 3,
       "why": "چوبی نزدیکم پیدا نکردم",
-      "at": "2026-12-28T09:08:22.361Z",
+      "at": "2026-12-28T09:09:53.309Z",
       "lastOk": false
     }
   },
   "stats": {
-    "deaths": 1
+    "deaths": 2,
+    "mined": 2,
+    "wood": 2
   },
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T09:08:22.361Z"
+  "updatedAt": "2026-12-28T09:10:13.258Z"
 }
