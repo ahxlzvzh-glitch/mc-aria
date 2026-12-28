@@ -102,7 +102,12 @@
       "at": "2026-12-28T16:37:01.725Z"
     }
   ],
-  "runSummaries": [],
+  "runSummaries": [
+    {
+      "text": "ران 6: 31 کشته، 64 مرگ، 2 بلاک کنده، 2 ساخت، 0 خواب",
+      "at": "2026-12-28T16:43:20.264Z"
+    }
+  ],
   "pendingRequests": [],
   "bestTools": {},
   "lastWords": "",
