@@ -4,47 +4,44 @@
   "owner": "M4_CKV",
   "runCount": 3,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T10:00:45.072Z",
+  "lastSeen": "2026-12-28T10:02:52.638Z",
   "lastRunEnd": null,
   "position": {
-    "x": 3,
-    "y": 102,
-    "z": -9
+    "x": 1,
+    "y": 103,
+    "z": 9
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 2,
-  "food": 14,
-  "heldItem": "rotten_flesh",
+  "health": 0,
+  "food": 17,
+  "heldItem": null,
   "armor": [],
-  "inventory": {
-    "rotten_flesh": 2
-  },
+  "inventory": {},
   "currentGoal": "coming",
   "mode": "come",
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 14,
-    "deaths": 20,
+    "kills": 15,
+    "deaths": 22,
     "placed": 0,
-    "chats": 241,
+    "chats": 263,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T10:00:45.072Z",
+  "updatedAt": "2026-12-28T10:02:52.638Z",
   "parallel": {
-    "now": "بدن: فرار + فکر و تصمیم: فکر کردن",
+    "now": "بدن: مبارزه با witch",
     "lanes": [
-      "brain",
       "body"
     ],
     "queue": [],
-    "preempted": 29,
-    "completed": 59,
-    "aiActive": 1,
+    "preempted": 31,
+    "completed": 65,
+    "aiActive": 0,
     "aiTotalCalls": 0
   }
 }
