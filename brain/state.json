@@ -4,18 +4,18 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T12:29:40.990Z",
+  "lastSeen": "2026-12-28T12:33:40.996Z",
   "lastRunEnd": null,
   "position": {
     "x": 3,
-    "y": 102,
-    "z": -5
+    "y": 103,
+    "z": 8
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
   "health": 0,
-  "food": 17,
+  "food": 16,
   "heldItem": "rotten_flesh",
   "armor": [],
   "inventory": {
@@ -34,7 +34,7 @@
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T12:29:40.990Z",
+  "updatedAt": "2026-12-28T12:33:40.996Z",
   "parallel": {
     "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
@@ -47,5 +47,5 @@
     "aiTotalCalls": 0
   },
   "ping": 148,
-  "pingAt": "2026-12-28T12:28:52.549Z"
+  "pingAt": "2026-12-28T12:32:52.591Z"
 }
