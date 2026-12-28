@@ -62,15 +62,15 @@
       "name": "M4_CKV",
       "chats": 0,
       "relation": "تیم/دوست",
-      "online": true,
-      "lastSeenAt": "2026-12-28T22:51:31.070Z"
+      "online": false,
+      "lastSeenAt": "2026-12-28T22:53:36.182Z"
     },
     "pol_m4_ckv": {
       "name": "pol_M4_CKV",
       "chats": 0,
       "relation": "ناشناس",
       "online": true,
-      "lastSeenAt": "2026-12-28T22:51:31.070Z"
+      "lastSeenAt": "2026-12-28T22:55:31.072Z"
     }
   },
   "deathSpots": [
