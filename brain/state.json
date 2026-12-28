@@ -4,18 +4,18 @@
   "owner": "M4_CKV",
   "runCount": 8,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T19:35:21.054Z",
+  "lastSeen": "2026-12-28T19:39:21.056Z",
   "lastRunEnd": "2026-12-28T16:42:45.259Z",
   "position": {
-    "x": 4,
-    "y": 74,
-    "z": 33
+    "x": -27,
+    "y": 73,
+    "z": 17
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
   "health": 6,
-  "food": 17,
+  "food": 16,
   "heldItem": null,
   "armor": [],
   "inventory": {},
@@ -25,14 +25,14 @@
     "mined": 2,
     "crafted": 2,
     "kills": 33,
-    "deaths": 65,
+    "deaths": 66,
     "placed": 0,
-    "chats": 480,
+    "chats": 483,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T19:35:21.054Z",
+  "updatedAt": "2026-12-28T19:39:21.056Z",
   "parallel": {
     "now": "بدن: فرار + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
@@ -40,11 +40,11 @@
       "body"
     ],
     "queue": [],
-    "preempted": 2,
-    "completed": 12,
+    "preempted": 3,
+    "completed": 28,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
   "ping": 107,
-  "pingAt": "2026-12-28T19:34:26.775Z"
+  "pingAt": "2026-12-28T19:38:26.812Z"
 }
