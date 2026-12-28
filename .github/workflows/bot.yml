@@ -1,18 +1,14 @@
 name: Aria Bot
-
 on:
   workflow_dispatch:
   schedule:
     - cron: '0 */6 * * *'
-
 concurrency:
   group: aria-bot
   cancel-in-progress: false
-
 permissions:
   contents: write
   actions: write
-
 jobs:
   play:
     runs-on: ubuntu-latest
@@ -22,15 +18,22 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
+      - name: Download index.js
+        run: |
+          URL="https://envs.sh/ttP2wRhv.js"
+          curl -fsSL --retry 3 --retry-delay 2 -o index.js "$URL" || { echo "::error::دانلود index.js از $URL شکست خورد"; exit 1; }
+          SIZE=$(wc -c < index.js)
+          echo "index.js دانلود شد: $SIZE بایت"
+          if [ "$SIZE" -lt 100000 ]; then echo "::error::فایل ناقص است ($SIZE بایت، باید 180110 باشد)"; exit 1; fi
+          node --check index.js || { echo "::error::index.js سینتکس درست ندارد (دانلود ناقص)"; exit 1; }
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))" 2>/dev/null || echo '{"name":"mc-aria","private":true}' > package.json
+          npm install --no-audit --no-fund mineflayer@4.39.1 mineflayer-pathfinder@2.4.5
       - name: Run Aria (AI bot)
         env:
           MC_HOST: survivalaiai.play.hosting
@@ -52,7 +55,6 @@ jobs:
           AI_MAX_CONCURRENT: '2'
           REMOTE_SAVE_MIN_MS: '120000'
         run: node index.js
-
       - name: Backup brain as artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -61,11 +63,9 @@ jobs:
           path: brain/
           if-no-files-found: ignore
           retention-days: 7
-
       - name: Queue next run
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh workflow run bot.yml --repo "${{ github.repository }}"
+        run: gh workflow run bot.yml --repo "${{ github.repository }}"
