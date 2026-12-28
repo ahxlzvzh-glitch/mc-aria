@@ -1,8 +1,13 @@
 'use strict';
 
 /*
- * Aria v7.6 — Minecraft player bot (mineflayer 4.39.1 + mineflayer-pathfinder 2.4.5)
- * v7.6: AI chain = our Worker (auto-discovers path / auth header / model) -> Cloudflare direct (optional) -> freemodel
+ * Aria v7.9 — Minecraft player bot (mineflayer 4.39.1 + mineflayer-pathfinder 2.4.5)
+ * v7.9: Cloudflare Workers AI direct is a real second brain (chain: direct API -> Cloudflare -> worker -> local),
+ *       with per-model fallback, daily-neuron quota detection (reset at 00:00 UTC) and deprecation skipping.
+ * v7.8: always talks in chat (model reply is sent by bot.chat; direct replies to the owner bypass
+ *       anti-spam; when the model/API is down a local honest reply is sent and noted in memory).
+ * v7.7: AI = direct OpenAI-compatible API (AI_BASE_URL + AI_API_KEY, models deepseek → glm → gpt-6-luna);
+ *       Cloudflare direct and the old Worker are optional and only at the end of the chain.
  * Everything is AI-driven: the bot builds a compact text "view" of the world
  * (coordinates, health, hunger, radar, nearby blocks/entities, inventory, memory)
  * and asks a fast model for the next action as strict JSON. A safe executor runs
@@ -82,40 +87,58 @@ const ADDRESSES = parseAddressList();
 const RECONNECT_RETRY_MS = Math.max(5000, Number(process.env.RECONNECT_RETRY_MS || 30000));
 const RECONNECT_FAST_WINDOW_MS = Math.max(60000, Number(process.env.RECONNECT_FAST_WINDOW_MS || 15 * 60 * 1000));
 
-const WORKER_URL = (process.env.WORKER_URL || 'https://mycoder-api.polgj595.workers.dev').replace(/\/+$/, '');
-const WORKER_TOKEN = process.env.WORKER_TOKEN || '';
-const FREEMODEL_URL = (process.env.FREEMODEL_URL || 'https://freemodel.in/v1').replace(/\/+$/, '');
-const FREEMODEL_KEY = process.env.FREEMODEL_API_KEY || process.env.MODEL_API_KEY || process.env.FREEMODEL_TOKEN || '';
+// ── AI config (v7.7) ─────────────────────────────────────────────────────────
+// مسیر اصلی: تماس مستقیم با API سازگار با OpenAI با کلید خودمان (AI_API_KEY).
+// ورکر قدیمی فقط اختیاری و در انتهای زنجیره است، آن هم فقط اگر WORKER_URL و WORKER_TOKEN
+// صریحاً ست شده باشند. پیش‌فرض: خاموش.
+const AI_BASE_URL = String(process.env.AI_BASE_URL || process.env.OPENAI_BASE_URL || process.env.AI_BASE || 'https://freemodel.in/v1').trim().replace(/\/+$/, '');
+const AI_API_KEY = String(process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.MODEL_API_KEY || '').trim();
+const FREEMODEL_KEY = String(process.env.FREEMODEL_API_KEY || process.env.FREEMODEL_TOKEN || '').trim();
+const DIRECT_API_KEY = AI_API_KEY || FREEMODEL_KEY;   // AI_API_KEY اولویت دارد، FREEMODEL_API_KEY جایگزین قدیمی
 const DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
-const ENV_MODEL = process.env.MODEL || process.env.WORKER_MODEL || '';
+const ENV_MODEL = String(process.env.MODEL || process.env.WORKER_MODEL || '').trim();
 function uniqueStrings(list) { return [...new Set(list.filter(Boolean).map(String))]; }
+// زنجیرهٔ مدل‌ها: deepseek-v4.1-flash-1017 → glm-5.3-flash → gpt-6-luna (با AI_MODELS یا MODEL قابل تغییر)
 const FALLBACK_MODELS = uniqueStrings([
   ENV_MODEL,
-  ...String(process.env.WORKER_MODELS || '').split(',').map((x) => x.trim()),
+  ...String(process.env.AI_MODELS || process.env.MODELS || '').split(',').map((x) => x.trim()),
   DEFAULT_MODEL,
   'glm-5.3-flash',
   'gpt-6-luna'
 ]);
-// v7.6: Cloudflare Workers AI مستقیم (مدل‌های رایگان) — فقط اگر اکانت و توکن در env باشد
+// Cloudflare Workers AI مستقیم (اختیاری) — فقط اگر اکانت و توکن در env باشد
 const CF_ACCOUNT_ID = String(process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CF_ACCOUNT_ID || '').trim();
 const CF_API_TOKEN = String(process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN || '').trim();
 const CF_MODELS = uniqueStrings([
   ...String(process.env.CF_MODELS || process.env.CF_MODEL || '').split(',').map((x) => x.trim()),
-  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-  '@cf/meta/llama-3.1-8b-instruct'
+  '@cf/meta/llama-3.1-8b-instruct',            // ارزان‌ترین/سریع‌ترین؛ برای بات ۳۰ ثانیه‌ای بهترین
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',  // اگر اولی نشد
+  '@cf/openai/gpt-oss-20b'                     // پشتیبان آخر
 ]);
 const CF_BASE = 'https://api.cloudflare.com/client/v4/accounts';
-// v7.6: کلیدها داخل خود ورکر هستند؛ پس مدل‌های Workers AI را از طریق همان WORKER_URL صدا می‌زنیم.
-// ترتیب: مدل‌های ورکر (gpt-6-luna که خود ورکر در پیام وضعیتش نشان می‌دهد) → مدل‌های رایگان CF → مدل‌های قدیمی → بدون model (پیش‌فرض خود ورکر).
+// وضعیت Cloudflare مستقیم (v7.9): سهمیهٔ روزانه (۱۰٬۰۰۰ نورون، ریست ۰۰:۰۰ UTC) و مدل‌های مردود/منسوخ
+const cfState = { quotaUntil: 0, badModels: new Map(), quotaLogAt: 0 };
+function nextUtcMidnight(now = Date.now()) {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+}
+function tehranHHMM(ts) {
+  try { return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)); }
+  catch (_) { return new Date(ts).toISOString().slice(11, 16) + ' UTC'; }
+}
+// ورکر قدیمی: v7.7 پیش‌فرض خاموش (فقط اگر WORKER_URL ست شود)
+const WORKER_URL = String(process.env.WORKER_URL || '').trim().replace(/\/+$/, '');
+const WORKER_TOKEN = String(process.env.WORKER_TOKEN || '').trim();
+const WORKER_ENABLED = !!WORKER_URL && !/^0|false|off|no$/i.test(String(process.env.WORKER_ENABLED == null ? '1' : process.env.WORKER_ENABLED).trim()) && !!WORKER_TOKEN;
 const WORKER_CHAT_MODELS = uniqueStrings([
   ...String(process.env.WORKER_MODELS || '').split(',').map((x) => x.trim()),
-  'gpt-6-luna',                 // مدل پیش‌فرض خود ورکر (پیام وضعیتش: FreeModel(gpt-6-luna) → CF(gemma))
+  'gpt-6-luna',
   ENV_MODEL,
   'deepseek-v4.1-flash-1017',
   'glm-5.3-flash',
-  ...CF_MODELS,                 // @cf/meta/... از طریق خود ورکر
+  ...CF_MODELS,
   'cloudflare/@cf/meta/llama-3.1-8b-instruct'
-]).concat([null]);              // null = بدون فیلد model → ورکر خودش پیش‌فرض را می‌زند
+]).concat([null]);
 const WORKER_PATHS = uniqueStrings([
   ...String(process.env.WORKER_PATHS || '').split(',').map((x) => x.trim()),
   '/v1/chat/completions',
@@ -259,10 +282,10 @@ function timeoutSignal(ms) {
 }
 function redact(text) {
   let out = String(text == null ? '' : text);
-  for (const secret of [WORKER_TOKEN, FREEMODEL_KEY, GH_TOKEN, CF_API_TOKEN]) {
+  for (const secret of [AI_API_KEY, FREEMODEL_KEY, WORKER_TOKEN, GH_TOKEN, CF_API_TOKEN]) {
     if (secret && secret.length >= 6) out = out.split(secret).join('***');
   }
-  return out.replace(/\b(ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,})\b/g, '***');
+  return out.replace(/\b(ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,}|cfut_[A-Za-z0-9_-]{10,})\b/g, '***');
 }
 function hhmm() {
   const d = new Date();
@@ -341,51 +364,4 @@ function readLocalJson(file, fallback) {
 function writeLocalAtomic(file, text) {
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = file + '.tmp';
-    fs.writeFileSync(tmp, text, 'utf8');
-    fs.renameSync(tmp, file);
-  } catch (e) {
-    console.log('[brain] local write failed', file, e.message);
-  }
-}
-
-function ghHeaders(extra) {
-  return {
-    accept: 'application/vnd.github+json',
-    authorization: 'Bearer ' + GH_TOKEN,
-    'user-agent': 'aria-bot-v7',
-    'x-github-api-version': '2022-11-28',
-    ...(extra || {})
-  };
-}
-async function ghFetch(p, { timeoutMs = 20000, ...opts } = {}) {
-  const url = p.startsWith('http') ? p : GH_API + p;
-  const t = timeoutSignal(timeoutMs);
-  try {
-    return await fetch(url, { ...opts, headers: { ...ghHeaders(), ...(opts.headers || {}) }, signal: t.signal });
-  } finally {
-    t.cancel();
-  }
-}
-
-async function ghGetFile(filePath) {
-  if (!GH_TOKEN) return { ok: false, missing: true, reason: 'no-token' };
-  try {
-    const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodePath(filePath)}?ref=${encodeURIComponent(GH_BRANCH)}`);
-    if (res.status === 404) return { ok: false, missing: true, reason: 'not-found' };
-    if (!res.ok) {
-      console.log('[gh] read failed', filePath, res.status, cleanText(await res.text().catch(() => ''), 160));
-      return { ok: false, reason: 'http-' + res.status };
-    }
-    const j = await res.json();
-    if (!j || Array.isArray(j) || typeof j.content !== 'string') return { ok: false, reason: 'bad-file' };
-    const buf = Buffer.from(j.content.replace(/\n/g, ''), j.encoding === 'base64' ? 'base64' : 'utf8');
-    const text = buf.toString('utf8');
-    return { ok: true, sha: j.sha, text, json: safeJson(text), size: j.size };
-  } catch (e) {
-    console.log('[gh] read error', filePath, e.message);
-    return { ok: false, reason: e.message };
-  }
-}
-
-// One ato
+    const tmp
