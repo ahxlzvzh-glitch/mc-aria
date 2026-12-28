@@ -20,10 +20,10 @@
       "lastOk": false
     },
     "come": {
-      "ok": 2,
+      "ok": 3,
       "fail": 0,
       "why": "دارم میام پیشت",
-      "at": "2026-12-28T09:12:38.638Z",
+      "at": "2026-12-28T21:53:11.647Z",
       "lastOk": true,
       "target": "M4_CKV"
     },
@@ -57,7 +57,15 @@
     "crafted": 2,
     "kills": 39
   },
-  "profiles": {},
+  "profiles": {
+    "m4_ckv": {
+      "name": "M4_CKV",
+      "chats": 0,
+      "relation": "تیم/دوست",
+      "online": true,
+      "lastSeenAt": "2026-12-28T21:53:31.034Z"
+    }
+  },
   "deathSpots": [
     {
       "x": 4,
@@ -129,5 +137,5 @@
   "pendingRequests": [],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T21:40:38.191Z"
+  "updatedAt": "2026-12-28T21:53:11.647Z"
 }
