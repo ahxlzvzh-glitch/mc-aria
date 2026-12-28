@@ -4,47 +4,47 @@
   "owner": "M4_CKV",
   "runCount": 5,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T10:20:33.133Z",
+  "lastSeen": "2026-12-28T10:24:33.504Z",
   "lastRunEnd": null,
   "position": {
-    "x": 8,
-    "y": 100,
-    "z": -5
+    "x": -6,
+    "y": 104,
+    "z": 10
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 2,
-  "food": 17,
-  "heldItem": "wheat_seeds",
+  "health": 20,
+  "food": 20,
+  "heldItem": null,
   "armor": [],
-  "inventory": {
-    "wheat_seeds": 1,
-    "dirt": 18
-  },
-  "currentGoal": "gather_wood",
+  "inventory": {},
+  "currentGoal": "idle",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
     "kills": 16,
-    "deaths": 28,
+    "deaths": 29,
     "placed": 0,
-    "chats": 335,
+    "chats": 339,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T10:20:33.133Z",
+  "updatedAt": "2026-12-28T10:24:33.504Z",
   "parallel": {
-    "now": "بدن: فرار",
+    "now": "فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "body"
+      "brain",
+      "memory"
     ],
     "queue": [],
-    "preempted": 11,
-    "completed": 113,
-    "aiActive": 0,
+    "preempted": 1,
+    "completed": 2,
+    "aiActive": 1,
     "aiTotalCalls": 0
-  }
+  },
+  "ping": 125,
+  "pingAt": "2026-12-28T10:23:38.581Z"
 }

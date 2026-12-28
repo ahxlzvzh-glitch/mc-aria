@@ -37,14 +37,22 @@
     }
   },
   "stats": {
-    "deaths": 28,
+    "deaths": 29,
     "mined": 2,
     "wood": 2,
     "crafted": 2,
     "kills": 16
   },
   "profiles": {},
-  "deathSpots": [],
+  "deathSpots": [
+    {
+      "x": 14,
+      "y": 98,
+      "z": -28,
+      "count": 1,
+      "at": "2026-12-28T10:21:05.257Z"
+    }
+  ],
   "runSummaries": [],
   "pendingRequests": [],
   "bestTools": {},
