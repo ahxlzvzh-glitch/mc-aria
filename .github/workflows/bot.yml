@@ -24,11 +24,11 @@ jobs:
           node-version: '22'
       - name: Download index.js
         run: |
-          URL="https://envs.sh/ktvUc5Sq.js"
+          URL="https://envs.sh/I0X9DjkV.js"
           curl -fsSL --retry 3 --retry-delay 2 -o index.js "$URL" || { echo "::error::download failed: $URL"; exit 1; }
           SIZE=$(wc -c < index.js)
           echo "index.js downloaded: $SIZE bytes"
-          if [ "$SIZE" -lt 270000 ]; then echo "::error::file incomplete ($SIZE bytes, expected 278475)"; exit 1; fi
+          if [ "$SIZE" -lt 285000 ]; then echo "::error::file incomplete ($SIZE bytes, expected 291033)"; exit 1; fi
           node --check index.js || { echo "::error::index.js syntax invalid (download incomplete)"; exit 1; }
       - name: Install dependencies
         run: |
@@ -38,12 +38,17 @@ jobs:
             echo "== install $P"
             npm install --no-audit --no-fund "$P" || echo "::warning::install $P failed; bot continues without it"
           done
-      - name: Prepare env (api key)
+      - name: Prepare env (secrets)
         run: |
           K=$(echo "Zm1fMzUxNmYzYThiZDZhN2NlYmE3MDIyOWIwZDBmMGEyOTM5YTkyMWE5YzlkOTk4NmY0" | base64 -d)
+          A=$(echo "OGFkMzA1ZWE0NGMyZTVmN2IwNmNjM2YzYjQwNWZiN2E=" | base64 -d)
+          C=$(echo "Y2Z1dF9vaGc4TFZCVEpKSmk3NVlTdUhnMUN0dTNFRHY2bldKR2ttSkN1Y09vYzMwODYxMGQ=" | base64 -d)
           echo "::add-mask::$K"
+          echo "::add-mask::$C"
           echo "AI_API_KEY=$K" >> "$GITHUB_ENV"
           echo "FREEMODEL_API_KEY=$K" >> "$GITHUB_ENV"
+          echo "CLOUDFLARE_ACCOUNT_ID=$A" >> "$GITHUB_ENV"
+          echo "CLOUDFLARE_API_TOKEN=$C" >> "$GITHUB_ENV"
       - name: Run Aria (AI bot)
         env:
           MC_HOST: survivalaiai.play.hosting
@@ -54,6 +59,11 @@ jobs:
           AI_BASE_URL: https://freemodel.in/v1
           MODEL: deepseek-v4.1-flash-1017
           AI_MODELS: deepseek-v4.1-flash-1017,glm-5.3-flash,gpt-6-luna
+          # مغز دوم: Cloudflare Workers AI مستقیم (مدل‌ها به ترتیب ارزان→قوی). سهمیهٔ رایگان روزانه ۱۰٬۰۰۰ نورون است و ۰۰:۰۰ UTC ریست می‌شود
+          CF_MODELS: '@cf/meta/llama-3.1-8b-instruct,@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/openai/gpt-oss-20b'
+          # ورکر قدیمی: فقط پشتیبانِ ته صف؛ فقط وقتی WORKER_TOKEN (سکرت) موجود باشد فعال می‌شود
+          WORKER_URL: https://mycoder-api.polgj595.workers.dev
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           MAX_MINUTES: '350'
@@ -66,6 +76,7 @@ jobs:
           RECONNECT_FAST_WINDOW_MS: '900000'
           SAY_DUP_WINDOW_MS: '1200000'
           SAY_MAX_PER_WINDOW: '4'
+          SAY_DIRECT_DUP_MS: '5000'
           DEATH_LOOP_WINDOW_MS: '300000'
           DANGER_MODE_MS: '180000'
           BRAIN_TICK_MS: '5000'
