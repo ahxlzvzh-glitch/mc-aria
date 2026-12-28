@@ -24,11 +24,11 @@ jobs:
           node-version: '22'
       - name: Download index.js
         run: |
-          URL="https://envs.sh/yayR3HpB.js"
+          URL="https://envs.sh/y8p72dor.js"
           curl -fsSL --retry 3 --retry-delay 2 -o index.js "$URL" || { echo "::error::دانلود index.js از $URL شکست خورد"; exit 1; }
           SIZE=$(wc -c < index.js)
           echo "index.js دانلود شد: $SIZE بایت"
-          if [ "$SIZE" -lt 250000 ]; then echo "::error::فایل ناقص است ($SIZE بایت، باید 257146 باشد)"; exit 1; fi
+          if [ "$SIZE" -lt 270000 ]; then echo "::error::فایل ناقص است ($SIZE بایت، باید 276559 باشد)"; exit 1; fi
           node --check index.js || { echo "::error::index.js سینتکس درست ندارد (دانلود ناقص)"; exit 1; }
       - name: Install dependencies
         run: |
@@ -46,10 +46,13 @@ jobs:
           MC_VERSION: '1.21.11'
           OWNER_NAME: M4_CKV
           WORKER_URL: https://mycoder-api.polgj595.workers.dev
-          WORKER_MODEL: deepseek-v4.1-flash-1017
+          WORKER_MODEL: gpt-6-luna
           WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          WORKER_DISCOVERY_BUDGET: '8'
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          MODEL: deepseek-v4.1-flash-1017
+          MODEL: gpt-6-luna
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           MAX_MINUTES: '350'
