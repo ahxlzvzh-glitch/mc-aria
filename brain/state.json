@@ -4,49 +4,46 @@
   "owner": "M4_CKV",
   "runCount": 8,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T18:39:20.761Z",
+  "lastSeen": "2026-12-28T18:43:21.009Z",
   "lastRunEnd": "2026-12-28T16:42:45.259Z",
   "position": {
-    "x": 0,
-    "y": 83,
-    "z": 30
+    "x": 10,
+    "y": 86,
+    "z": 29
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 11,
-  "food": 15,
-  "heldItem": "rotten_flesh",
+  "health": 20,
+  "food": 19,
+  "heldItem": null,
   "armor": [],
-  "inventory": {
-    "rotten_flesh": 2
-  },
+  "inventory": {},
   "currentGoal": "idle",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 31,
-    "deaths": 64,
+    "kills": 33,
+    "deaths": 65,
     "placed": 0,
-    "chats": 467,
+    "chats": 474,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T18:39:20.761Z",
+  "updatedAt": "2026-12-28T18:43:21.009Z",
   "parallel": {
-    "now": "بدن: مبارزه با phantom + ذخیرهٔ حافظه: ذخیره",
+    "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory",
-      "body"
+      "memory"
     ],
     "queue": [],
-    "preempted": 0,
-    "completed": 1,
+    "preempted": 1,
+    "completed": 10,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 107,
-  "pingAt": "2026-12-28T18:38:26.380Z"
+  "ping": 106,
+  "pingAt": "2026-12-28T18:42:26.499Z"
 }
