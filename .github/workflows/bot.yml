@@ -38,11 +38,6 @@ jobs:
         env:
           MC_HOST: survivalaiai.play.hosting
           MC_PORT: '25565'
-          MC_HOST2: survivalaiai.play.hosting
-          MC_PORT2: '56196'
-          MC_HOST3: 62.141.62.24
-          MC_PORT3: '56196'
-          MC_ADDRESSES: survivalaiai.play.hosting:25565,survivalaiai.play.hosting:56196,62.141.62.24:56196
           MC_NAME: AriaAI
           MC_VERSION: '1.21.11'
           OWNER_NAME: M4_CKV
