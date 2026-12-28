@@ -9,9 +9,19 @@
   "places": [],
   "rules": [],
   "achievements": [],
-  "learned": {},
-  "stats": {},
+  "learned": {
+    "gather_wood": {
+      "ok": 0,
+      "fail": 1,
+      "why": "چوبی نزدیکم پیدا نکردم",
+      "at": "2026-12-28T09:08:22.361Z",
+      "lastOk": false
+    }
+  },
+  "stats": {
+    "deaths": 1
+  },
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": null
+  "updatedAt": "2026-12-28T09:08:22.361Z"
 }
