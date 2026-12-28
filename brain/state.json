@@ -4,48 +4,46 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T10:55:47.165Z",
+  "lastSeen": "2026-12-28T10:58:46.946Z",
   "lastRunEnd": null,
   "position": {
-    "x": 9,
-    "y": 78,
-    "z": 34
+    "x": 11,
+    "y": 103,
+    "z": -2
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 5,
-  "food": 15,
-  "heldItem": "rotten_flesh",
+  "health": 14,
+  "food": 20,
+  "heldItem": null,
   "armor": [],
-  "inventory": {
-    "rotten_flesh": 1
-  },
+  "inventory": {},
   "currentGoal": "idle",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
     "kills": 16,
-    "deaths": 30,
+    "deaths": 31,
     "placed": 0,
-    "chats": 346,
+    "chats": 350,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T10:55:47.165Z",
+  "updatedAt": "2026-12-28T10:58:46.946Z",
   "parallel": {
-    "now": "بدن: فرار",
+    "now": "بدن: مبارزه با enderman",
     "lanes": [
       "body"
     ],
     "queue": [],
     "preempted": 1,
-    "completed": 2,
+    "completed": 4,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
   "ping": 148,
-  "pingAt": "2026-12-28T10:55:46.393Z"
+  "pingAt": "2026-12-28T10:58:46.431Z"
 }
