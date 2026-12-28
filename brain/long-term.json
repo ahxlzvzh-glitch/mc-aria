@@ -55,7 +55,7 @@
     "mined": 2,
     "wood": 2,
     "crafted": 2,
-    "kills": 39
+    "kills": 40
   },
   "profiles": {
     "m4_ckv": {
@@ -63,14 +63,14 @@
       "chats": 0,
       "relation": "تیم/دوست",
       "online": true,
-      "lastSeenAt": "2026-12-28T22:39:31.064Z"
+      "lastSeenAt": "2026-12-28T22:43:31.066Z"
     },
     "pol_m4_ckv": {
       "name": "pol_M4_CKV",
       "chats": 0,
       "relation": "ناشناس",
       "online": true,
-      "lastSeenAt": "2026-12-28T22:39:31.064Z"
+      "lastSeenAt": "2026-12-28T22:43:31.066Z"
     }
   },
   "deathSpots": [
