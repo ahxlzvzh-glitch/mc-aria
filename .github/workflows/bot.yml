@@ -1,0 +1,35 @@
+name: aria-bot
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - uses: actions/cache@v4
+        with:
+          path: memory.json
+          key: aria-memory
+      - run: node index.js
+        env:
+          MC_HOST: survivalaiai.play.hosting
+          MC_PORT: "25565"
+          MC_NAME: AriaAI
+          WORKER_URL: https://mycoder-api.polgj595.workers.dev
+          WORKER_MODEL: gpt-6-luna
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          CHAT_MINUTES: "12"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: memory
+          path: memory.json
