@@ -4,43 +4,46 @@
   "owner": "M4_CKV",
   "runCount": 4,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T10:16:33.325Z",
+  "lastSeen": "2026-12-28T10:18:41.773Z",
   "lastRunEnd": null,
   "position": {
-    "x": -5,
-    "y": 107,
-    "z": 8
+    "x": 8,
+    "y": 100,
+    "z": -5
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 3,
+  "health": 2,
   "food": 17,
-  "heldItem": null,
+  "heldItem": "wheat_seeds",
   "armor": [],
-  "inventory": {},
+  "inventory": {
+    "wheat_seeds": 1,
+    "dirt": 18
+  },
   "currentGoal": "gather_wood",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 15,
-    "deaths": 24,
+    "kills": 16,
+    "deaths": 28,
     "placed": 0,
-    "chats": 293,
+    "chats": 335,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T10:16:33.325Z",
+  "updatedAt": "2026-12-28T10:18:41.773Z",
   "parallel": {
-    "now": "بدن: مبارزه با skeleton",
+    "now": "بدن: فرار",
     "lanes": [
       "body"
     ],
     "queue": [],
-    "preempted": 1,
-    "completed": 97,
+    "preempted": 11,
+    "completed": 113,
     "aiActive": 0,
     "aiTotalCalls": 0
   }
