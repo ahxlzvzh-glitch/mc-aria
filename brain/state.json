@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 8,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T16:43:20.265Z",
+  "lastSeen": "2026-12-28T16:47:20.675Z",
   "lastRunEnd": "2026-12-28T16:42:45.259Z",
   "position": {
     "x": -5,
@@ -21,7 +21,7 @@
   "inventory": {
     "rotten_flesh": 2
   },
-  "currentGoal": "goto",
+  "currentGoal": "idle",
   "mode": "free",
   "stats": {
     "mined": 2,
@@ -29,21 +29,23 @@
     "kills": 31,
     "deaths": 64,
     "placed": 0,
-    "chats": 457,
+    "chats": 458,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T16:43:20.265Z",
+  "updatedAt": "2026-12-28T16:47:20.675Z",
   "parallel": {
-    "now": "",
-    "lanes": [],
+    "now": "ذخیرهٔ حافظه: ذخیره",
+    "lanes": [
+      "memory"
+    ],
     "queue": [],
-    "preempted": 23,
-    "completed": 158,
+    "preempted": 0,
+    "completed": 0,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 148,
-  "pingAt": "2026-12-28T16:41:55.982Z"
+  "ping": 107,
+  "pingAt": "2026-12-28T16:46:25.421Z"
 }
