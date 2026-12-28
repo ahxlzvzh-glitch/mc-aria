@@ -1,238 +1,450 @@
+'use strict';
+
+/*
+ * Aria v7 — Minecraft player bot (mineflayer 4.39.1 + mineflayer-pathfinder 2.4.5)
+ * Everything is AI-driven: the bot builds a compact text "view" of the world
+ * (coordinates, health, hunger, radar, nearby blocks/entities, inventory, memory)
+ * and asks a fast model for the next action as strict JSON. A safe executor runs
+ * only allow-listed actions and falls back to deterministic survival logic if
+ * the model is unavailable or returns invalid JSON.
+ *
+ * Strong memory lives in this repo under brain/ (state.json, long-term.json, memory.json)
+ * and is committed through the GitHub Contents/Git Data API using GITHUB_TOKEN.
+ */
+
 const mineflayer = require('mineflayer');
 const { pathfinder, Movements, goals } = require('mineflayer-pathfinder');
 const fs = require('fs');
 const path = require('path');
 
+// ---------------------------------------------------------------------------
+// Configuration (everything secret comes from env, never printed)
+// ---------------------------------------------------------------------------
 const HOST = process.env.MC_HOST || 'survivalaiai.play.hosting';
 const PORT = Number(process.env.MC_PORT || 25565);
 const NAME = process.env.MC_NAME || 'AriaAI';
-const VERSION = '1.21.11';
-const WORKER = (process.env.WORKER_URL || 'https://mycoder-api.polgj595.workers.dev').replace(/\/$/, '');
-const MODEL = process.env.WORKER_MODEL || 'gpt-6-luna';
-const TOKEN = process.env.WORKER_TOKEN || '';
-const MAX_AGE = 350 * 60000;
-const BURN = Number(process.env.BURN_SECONDS || 35) * 1000;
-const CHAT_EVERY = Number(process.env.CHAT_EVERY || 3);
-const M = path.join(__dirname, 'memory.json');
+const MC_VERSION = process.env.MC_VERSION || '1.21.11';
+const OWNER = process.env.OWNER_NAME || 'M4_CRV';
+const LEADER = OWNER;
+const MAX_AGE_MS = Number(process.env.MAX_MINUTES || 350) * 60 * 1000;
 
-const SYS = 'تو آریا هستی، یه پلیر واقعی ماینکرفت روی سرور سروایول: خودت راه می‌ری، چوب جمع می‌کنی، می‌سازی، معدن می‌زنی، می‌جنگی، غذا می‌خوری و شب می‌خوابی. با بقیه مثل یه بازیکن معمولی و رفیق حرف بزن؛ کوتاه، باحال، حداکثر یه جمله.';
+const WORKER_URL = (process.env.WORKER_URL || 'https://mycoder-api.polgj595.workers.dev').replace(/\/+$/, '');
+const WORKER_TOKEN = process.env.WORKER_TOKEN || '';
+const FREEMODEL_URL = (process.env.FREEMODEL_URL || 'https://freemodel.in/v1').replace(/\/+$/, '');
+const FREEMODEL_KEY = process.env.FREEMODEL_API_KEY || process.env.MODEL_API_KEY || process.env.FREEMODEL_TOKEN || '';
+const DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
+const ENV_MODEL = process.env.MODEL || process.env.WORKER_MODEL || '';
+function uniqueStrings(list) { return [...new Set(list.filter(Boolean).map(String))]; }
+const FALLBACK_MODELS = uniqueStrings([
+  ENV_MODEL,
+  DEFAULT_MODEL,
+  'glm-5.3-flash',
+  'gpt-6-luna'
+]);
 
-const HOSTILE = new Set(['zombie', 'husk', 'drowned', 'skeleton', 'stray', 'spider', 'cave_spider', 'creeper', 'witch', 'pillager', 'vindicator', 'zombie_villager', 'enderman', 'slime', 'phantom']);
-const LOGS = ['oak_log', 'birch_log', 'spruce_log', 'jungle_log', 'acacia_log', 'dark_oak_log', 'mangrove_log', 'cherry_log'];
-const STONES = ['stone', 'cobblestone', 'coal_ore', 'iron_ore', 'diorite', 'andesite', 'granite'];
-const FOODS = ['bread', 'apple', 'golden_apple', 'carrot', 'potato', 'baked_potato', 'beef', 'porkchop', 'mutton', 'chicken', 'cooked_beef', 'cooked_porkchop', 'cooked_mutton', 'cooked_chicken', 'melon_slice', 'sweet_berries', 'dried_kelp'];
-const PLANKS = ['oak_planks', 'birch_planks', 'spruce_planks', 'jungle_planks', 'acacia_planks', 'dark_oak_planks', 'mangrove_planks', 'cherry_planks'];
+const AI_MIN_GAP_MS = Number(process.env.AI_MIN_GAP_MS || 15000);
+const AI_URGENT_GAP_MS = Number(process.env.AI_URGENT_GAP_MS || 2500);
+const BURN_SECONDS = Number(process.env.BURN_SECONDS || 30);
+const CHAT_EVERY = Math.max(1, Number(process.env.CHAT_EVERY || 3));
+const SNAPSHOT_EVERY_MS = 3000;
+const REMOTE_SAVE_MIN_MS = Number(process.env.REMOTE_SAVE_MIN_MS || 120000);
+const ATTACK_COOLDOWN_MS = 640;
 
-let mem = [];
-try { mem = JSON.parse(fs.readFileSync(M, 'utf8')); } catch {}
-const save = () => { try { fs.writeFileSync(M, JSON.stringify(mem.slice(-80))); } catch {} };
+const GH_TOKEN = process.env.GITHUB_TOKEN || '';
+const GH_REPO = process.env.GITHUB_REPO || process.env.GITHUB_REPOSITORY || 'ahxlzvzh-glitch/mc-aria';
+const GH_BRANCH = process.env.BRAIN_BRANCH || 'main';
+const GH_API = 'https://api.github.com';
+const BRAIN_DIR = path.join(__dirname, 'brain');
 
-async function ask(text) {
-  const body = { model: MODEL, messages: [{ role: 'system', content: SYS }, ...mem.slice(-10), { role: 'user', content: text }] };
-  const headers = { 'content-type': 'application/json', ...(TOKEN ? { authorization: 'Bearer ' + TOKEN } : {}) };
-  for (const ep of [WORKER + '/v1/chat/completions', WORKER + '/chat/completions']) {
-    try {
-      const r = await fetch(ep, { method: 'POST', headers, body: JSON.stringify(body) });
-      if (!r.ok) { console.log('worker', r.status, (await r.text()).slice(0, 150)); continue; }
-      const raw = await r.text();
-      let j; try { j = JSON.parse(raw); } catch { j = raw; }
-      const out = typeof j === 'string' ? j : (j?.choices?.[0]?.message?.content || j?.reply || j?.response || j?.text);
-      if (out) return String(out).trim();
-    } catch (e) { console.log('ask error', e.message); }
+// ---------------------------------------------------------------------------
+// Static knowledge
+// ---------------------------------------------------------------------------
+const HOSTILE = new Set([
+  'zombie', 'husk', 'drowned', 'skeleton', 'stray', 'bogged', 'spider', 'cave_spider',
+  'creeper', 'witch', 'pillager', 'vindicator', 'ravager', 'zombified_piglin',
+  'zombie_villager', 'enderman', 'slime', 'magma_cube', 'phantom', 'warden', 'blaze',
+  'ghast', 'silverfish', 'endermite', 'guardian', 'elder_guardian', 'shulker', 'hoglin',
+  'zoglin', 'piglin_brute', 'breeze', 'vex', 'evoker', 'illusioner'
+]);
+
+const LOG_NAMES = [
+  'oak_log', 'spruce_log', 'birch_log', 'jungle_log', 'acacia_log', 'dark_oak_log',
+  'mangrove_log', 'cherry_log', 'pale_oak_log', 'crimson_stem', 'warped_stem'
+];
+const BUILD_BLOCK_NAMES = [
+  'dirt', 'cobblestone', 'cobbled_deepslate', 'stone', 'andesite', 'diorite', 'granite',
+  'netherrack', 'deepslate', 'oak_planks', 'spruce_planks', 'birch_planks', 'jungle_planks',
+  'acacia_planks', 'dark_oak_planks', 'mangrove_planks', 'cherry_planks', 'crimson_planks',
+  'warped_planks', 'bamboo_planks', 'sandstone', 'sand', 'tuff'
+];
+const FOOD_NAMES = [
+  'cooked_beef', 'cooked_porkchop', 'cooked_mutton', 'cooked_chicken', 'cooked_cod',
+  'cooked_salmon', 'baked_potato', 'bread', 'golden_carrot', 'apple', 'carrot',
+  'beetroot', 'melon_slice', 'sweet_berries', 'dried_kelp', 'glow_berries', 'cookie'
+];
+const HEAL_FOOD_NAMES = ['golden_apple', 'enchanted_golden_apple'];
+const RAW_FOOD_NAMES = ['beef', 'porkchop', 'mutton', 'chicken', 'cod', 'salmon', 'potato', 'kelp'];
+const WEAPON_RANK = [
+  'netherite_sword', 'diamond_sword', 'iron_sword', 'stone_sword', 'golden_sword', 'wooden_sword',
+  'netherite_axe', 'diamond_axe', 'iron_axe', 'stone_axe', 'golden_axe', 'wooden_axe'
+];
+const PICKAXE_RANK = ['netherite_pickaxe', 'diamond_pickaxe', 'iron_pickaxe', 'stone_pickaxe', 'golden_pickaxe', 'wooden_pickaxe'];
+const ARMOR_SLOTS = [
+  ['head', ['netherite_helmet', 'diamond_helmet', 'iron_helmet', 'golden_helmet', 'chainmail_helmet', 'leather_helmet', 'turtle_helmet']],
+  ['torso', ['netherite_chestplate', 'diamond_chestplate', 'iron_chestplate', 'golden_chestplate', 'chainmail_chestplate', 'leather_chestplate']],
+  ['legs', ['netherite_leggings', 'diamond_leggings', 'iron_leggings', 'golden_leggings', 'chainmail_leggings', 'leather_leggings']],
+  ['feet', ['netherite_boots', 'diamond_boots', 'iron_boots', 'golden_boots', 'chainmail_boots', 'leather_boots']]
+];
+const ORE_BLOCKS = [
+  'diamond_ore', 'deepslate_diamond_ore', 'iron_ore', 'deepslate_iron_ore', 'copper_ore',
+  'deepslate_copper_ore', 'coal_ore', 'deepslate_coal_ore', 'emerald_ore', 'deepslate_emerald_ore',
+  'lapis_ore', 'deepslate_lapis_ore', 'redstone_ore', 'deepslate_redstone_ore', 'gold_ore', 'deepslate_gold_ore'
+];
+const STONE_BLOCKS = ['stone', 'cobblestone', 'deepslate', 'cobbled_deepslate', 'andesite', 'diorite', 'granite', 'tuff', 'netherrack'];
+const PROTECTED_BLOCKS = ['chest', 'trapped_chest', 'ender_chest', 'barrel', 'shulker_box', 'bed', 'spawner', 'beacon', 'furnace', 'blast_furnace', 'smoker', 'enchanting_table', 'crafting_table'];
+
+const ALLOWED_ACTIONS = new Set([
+  'goto', 'walk', 'move_forward', 'move_back', 'move_left', 'move_right', 'jump', 'step_up',
+  'sprint', 'look_at', 'build_pillar', 'bridge',
+  'dig', 'attack', 'flee', 'eat', 'craft', 'sleep', 'follow', 'guard', 'come',
+  'stop', 'explore', 'gather_wood', 'mine', 'build', 'home', 'idle', 'say'
+]);
+const MOVE_ACTIONS = new Set(['goto', 'walk', 'move_forward', 'move_back', 'move_left', 'move_right', 'jump', 'step_up', 'sprint', 'look_at', 'build_pillar', 'bridge']);
+
+let BASE_SYSTEM_PROMPT = [
+  'تو آریا هستی؛ یک بازیکن واقعی و باحال ماینکرفت روی سرور سروایول. رئیس و رفیق اصلی‌ات M4_CRV است (اعضای team دوست‌اند، enemies دشمن).',
+  'تو می‌بینی، راه می‌روی، می‌کَنی، می‌سازی، معدن می‌زنی، می‌جنگی، غذا می‌خوری و شب می‌خوابی. همهٔ کارها را از روی «دیدن» (وضعیت و رادار متنی) تصمیم بگیر و مثل یک بازیکن حرفه‌ای عمل کن.',
+  'برای هر پاسخ فقط یک JSON خالص برگردان؛ هیچ توضیح یا ``` اضافه ننویس:',
+  '{"say":"جمله کوتاه فارسی خطاب به رئیس یا خالی","action":"یکی از کارهای مجاز","target":"نام آیتم/بلاک/بازیکن یا خالی","x":0,"y":0,"z":0,"reason":"دلیل کوتاه فارسی"}',
+  'کارهای مجاز: goto, dig, attack, flee, eat, craft, sleep, follow, guard, come, stop, explore, gather_wood, mine, build, home, idle, say.',
+  'قوانین: هیچ‌وقت به رئیس یا team حمله نکن. از کریپر فوراً فرار کن. جان کم شد فرار کن و اگر غذا داری بخور. شب بخواب یا پناه بساز. اگر رئیس چیزی خواست (بیا، دنبالم بیا، بزنش، بساز، بخواب، بخور، بمون) همان را به‌عنوان action انتخاب کن. اگر کار لازم نیست idle بگذار. say را فارسی، صمیمی و حداکثر یک جملهٔ کوتاه بنویس. مختصات x/y/z باید نزدیک خودت باشد.'
+].join('\n');
+
+// ---------------------------------------------------------------------------
+// Small utilities
+// ---------------------------------------------------------------------------
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const iso = () => new Date().toISOString();
+const low = (s) => String(s == null ? '' : s).trim().toLowerCase();
+const sameName = (a, b) => low(a) === low(b);
+function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+function round1(n) { return Math.round(Number(n) * 10) / 10; }
+function cleanText(s, max = 200) {
+  return String(s == null ? '' : s)
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+function safeJson(text, fallback = null) { try { return JSON.parse(text); } catch { return fallback; } }
+function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
+function timeoutSignal(ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, cancel: () => clearTimeout(timer) };
+}
+function redact(text) {
+  let out = String(text == null ? '' : text);
+  for (const secret of [WORKER_TOKEN, FREEMODEL_KEY, GH_TOKEN]) {
+    if (secret && secret.length >= 6) out = out.split(secret).join('***');
   }
-  return null;
+  return out.replace(/\b(ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,})\b/g, '***');
+}
+function hhmm() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function stripThinking(s) {
+  return String(s == null ? '' : s).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+function encodePath(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+
+// ---------------------------------------------------------------------------
+// Brain persistence (local brain/*.json + real commits to GitHub)
+// ---------------------------------------------------------------------------
+function defaultState() {
+  return {
+    version: 7,
+    botName: NAME,
+    owner: OWNER,
+    runCount: 0,
+    firstSeen: null,
+    lastSeen: null,
+    lastRunEnd: null,
+    position: null,
+    home: null,
+    lastShelter: null,
+    dimension: null,
+    health: null,
+    food: null,
+    heldItem: null,
+    armor: [],
+    inventory: {},
+    currentGoal: null,
+    mode: 'free',
+    stats: { mined: 0, crafted: 0, kills: 0, deaths: 0, placed: 0, chats: 0, sleeps: 0, shelters: 0, decisions: 0 },
+    updatedAt: null
+  };
+}
+function defaultLongTerm() {
+  return {
+    version: 7,
+    owner: OWNER,
+    leader: OWNER,
+    team: [OWNER],
+    enemies: [],
+    places: [],
+    rules: [],
+    achievements: [],
+    learned: {},
+    stats: { mined: 0, crafted: 0, kills: 0, deaths: 0, placed: 0, sleeps: 0, shelters: 0 },
+    bestTools: {},
+    lastWords: '',
+    updatedAt: null
+  };
+}
+function defaultMemory() {
+  return {
+    version: 7,
+    summary: '',
+    events: [],
+    chat: [],
+    updatedAt: null
+  };
 }
 
-let bot = null;
-let moves = null;
-const outbox = [];
-const deadline = Date.now() + MAX_AGE;
-let busy = false;
-let burnN = 0;
+let brainState = defaultState();
+let brainLong = defaultLongTerm();
+let brainMem = defaultMemory();
 
-async function say(t) {
-  if (!t) return;
-  const msg = String(t).replace(/\s+/g, ' ').slice(0, 200);
-  mem.push({ role: 'assistant', content: msg }); save();
-  if (bot && bot.entity) { try { bot.chat(msg); } catch { outbox.push(msg); } } else outbox.push(msg);
+function readLocalJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
-
-function inv(name) { try { return bot.inventory.items().find(i => i.name === name); } catch { return null; } }
-function invCount(list) { try { return bot.inventory.items().filter(i => list.includes(i.name)).length; } catch { return 0; } }
-
-function hostileNear(range) {
-  if (!bot || !bot.entity || !bot.entities) return null;
-  let best = null, bd = range;
-  for (const e of Object.values(bot.entities)) {
-    if (!e || e === bot.entity || !e.name || !HOSTILE.has(e.name)) continue;
-    const d = bot.entity.position.distanceTo(e.position);
-    if (d < bd) { bd = d; best = e; }
+function writeLocalAtomic(file, text) {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, text, 'utf8');
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    console.log('[brain] local write failed', file, e.message);
   }
-  return best;
 }
 
-function equipBest() {
+function ghHeaders(extra) {
+  return {
+    accept: 'application/vnd.github+json',
+    authorization: 'Bearer ' + GH_TOKEN,
+    'user-agent': 'aria-bot-v7',
+    'x-github-api-version': '2022-11-28',
+    ...(extra || {})
+  };
+}
+async function ghFetch(p, { timeoutMs = 20000, ...opts } = {}) {
+  const url = p.startsWith('http') ? p : GH_API + p;
+  const t = timeoutSignal(timeoutMs);
   try {
-    const items = bot.inventory.items();
-    const rank = ['netherite_sword', 'diamond_sword', 'iron_sword', 'stone_sword', 'wooden_sword',
-      'netherite_pickaxe', 'diamond_pickaxe', 'iron_pickaxe', 'stone_pickaxe', 'wooden_pickaxe',
-      'netherite_axe', 'diamond_axe', 'iron_axe', 'stone_axe', 'wooden_axe'];
-    for (const n of rank) { const it = items.find(i => i.name === n); if (it) { bot.equip(it, 'hand').catch(() => {}); return; } }
-  } catch {}
-}
-
-async function eatIfHungry() {
-  try {
-    if (bot.food >= 16) return false;
-    const it = bot.inventory.items().find(i => FOODS.includes(i.name));
-    if (!it) return false;
-    await bot.equip(it, 'hand').catch(() => {});
-    await bot.consume().catch(() => {});
-    return true;
-  } catch { return false; }
-}
-
-function goTo(x, y, z) { try { bot.pathfinder.setGoal(new goals.GoalNear(x, y, z, 1)); } catch {} }
-
-async function findAndDig(names, maxDist = 24) {
-  try {
-    const block = bot.findBlock({ matching: (b) => b && names.includes(b.name), maxDistance: maxDist });
-    if (!block) return false;
-    await bot.pathfinder.goto(new goals.GoalNear(block.position.x, block.position.y, block.position.z, 2)).catch(() => {});
-    const b = bot.blockAt(block.position);
-    if (!b || b.name === 'air') return false;
-    equipBest();
-    await bot.dig(b, true).catch(() => {});
-    return true;
-  } catch (e) { console.log('dig err', e.message); return false; }
-}
-
-async function craftRecipes() {
-  try {
-    const table = bot.findBlock({ matching: (b) => b && b.name.includes('crafting_table'), maxDistance: 6 }) || bot.blockAt(bot.entity.position);
-    const have = (n) => bot.inventory.items().some(i => i.name === n);
-    const planks = invCount(PLANKS);
-    const todo = [];
-    if (!have('crafting_table') && planks >= 4) todo.push(['crafting_table', 1]);
-    if (!have('wooden_sword') && !have('stone_sword') && !have('iron_sword') && planks >= 2) todo.push(['wooden_sword', 1]);
-    if (!have('wooden_pickaxe') && !have('stone_pickaxe') && !have('iron_pickaxe') && planks >= 3) todo.push(['wooden_pickaxe', 1]);
-    for (const [name, count] of todo) {
-      const it = bot.registry.itemsByName[name];
-      if (!it) continue;
-      const rc = bot.recipesFor(it.id, null, 1, table);
-      if (rc && rc.length) await bot.craft(rc[0], count, table).catch(e => console.log('craft', name, e.message));
-    }
-  } catch (e) { console.log('craft err', e.message); }
-}
-
-async function craftPlanks() {
-  try {
-    for (const log of LOGS) {
-      const it = inv(log);
-      if (!it) continue;
-      const plankId = bot.registry.itemsByName[log.replace('_log', '_planks')]?.id;
-      if (plankId == null) continue;
-      const rc = bot.recipesFor(plankId, null, 1, null);
-      if (rc && rc.length) await bot.craft(rc[0], 1, null).catch(() => {});
-    }
-  } catch (e) { console.log('planks err', e.message); }
-}
-
-function wander() {
-  try {
-    const p = bot.entity.position;
-    goTo(p.x + (Math.random() * 30 - 15), p.y, p.z + (Math.random() * 30 - 15));
-  } catch {}
-}
-
-async function burnLoop() {
-  if (Date.now() > deadline) return;
-  const n = ++burnN;
-  try {
-    const t = await ask('دور ' + n + ': یه جمله کوتاه و باحال بگو؛ مثل حرف زدن یه بازیکن تو چت ماینکرفت.');
-    if (t) {
-      console.log('think', n, t.slice(0, 120));
-      if (n % CHAT_EVERY === 0) await say(t);
-    }
-  } catch (e) { console.log('burn err', e.message); }
-  setTimeout(burnLoop, BURN);
-}
-
-async function autonomousStep() {
-  if (!bot || !bot.entity) return;
-  if (Date.now() > deadline) return;
-
-  const target = hostileNear(9);
-  if (target) {
-    try {
-      bot.pathfinder.setGoal(new goals.GoalFollow(target, 2), true);
-      equipBest();
-      bot.lookAt(target.position.offset(0, 1.3, 0), true);
-      bot.attack(target);
-      if (target.name === 'creeper') { bot.setControlState('sprint', true); goTo(bot.entity.position.x + 8, bot.entity.position.y, bot.entity.position.z + 8); }
-      return;
-    } catch {}
+    return await fetch(url, { ...opts, headers: { ...ghHeaders(), ...(opts.headers || {}) }, signal: t.signal });
+  } finally {
+    t.cancel();
   }
-  if (bot.health <= 6) { try { bot.setControlState('sprint', true); wander(); } catch {} return; }
-  if (await eatIfHungry()) return;
-  if (bot.isSleeping) return;
+}
 
-  const isNight = bot.time && bot.time.timeOfDay > 12600 && bot.time.timeOfDay < 23400;
-  if (isNight) {
-    try {
-      const bed = bot.findBlock({ matching: b => b && b.name.includes('bed'), maxDistance: 8 });
-      if (bed) { await bot.pathfinder.goto(new goals.GoalNear(bed.position.x, bed.position.y, bed.position.z, 1)).catch(() => {}); await bot.sleep(bed).catch(() => {}); return; }
-    } catch {}
-  }
-
-  if (busy || bot.pathfinder.isMoving()) return;
-  busy = true;
+async function ghGetFile(filePath) {
+  if (!GH_TOKEN) return { ok: false, missing: true, reason: 'no-token' };
   try {
-    if (invCount(LOGS) < 4) {
-      if (await findAndDig(LOGS, 30)) { await craftPlanks(); return; }
-      if (await findAndDig(STONES, 20)) return;
-      wander(); return;
+    const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodePath(filePath)}?ref=${encodeURIComponent(GH_BRANCH)}`);
+    if (res.status === 404) return { ok: false, missing: true, reason: 'not-found' };
+    if (!res.ok) {
+      console.log('[gh] read failed', filePath, res.status, cleanText(await res.text().catch(() => ''), 160));
+      return { ok: false, reason: 'http-' + res.status };
     }
-    if (invCount(PLANKS) > 0) await craftPlanks();
-    await craftRecipes();
-    if (await findAndDig(STONES, 24)) return;
-    if (await findAndDig(LOGS, 30)) return;
-    wander();
-  } catch (e) { console.log('step err', e.message); } finally { busy = false; }
+    const j = await res.json();
+    if (!j || Array.isArray(j) || typeof j.content !== 'string') return { ok: false, reason: 'bad-file' };
+    const buf = Buffer.from(j.content.replace(/\n/g, ''), j.encoding === 'base64' ? 'base64' : 'utf8');
+    const text = buf.toString('utf8');
+    return { ok: true, sha: j.sha, text, json: safeJson(text), size: j.size };
+  } catch (e) {
+    console.log('[gh] read error', filePath, e.message);
+    return { ok: false, reason: e.message };
+  }
 }
 
-function connect() {
-  if (Date.now() > deadline) { console.log('time up'); save(); process.exit(0); }
-  console.log('connecting...');
-  bot = mineflayer.createBot({ host: HOST, port: PORT, username: NAME, auth: 'offline', version: VERSION });
-  bot.loadPlugin(pathfinder);
-  bot.once('spawn', () => {
-    console.log('spawned at', bot.entity.position);
+// One atomic commit for all changed brain files via Git Data API.
+async function ghCommitFiles(files, message) {
+  if (!GH_TOKEN) return false;
+  for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      moves = new Movements(bot);
-      moves.canDig = true; moves.allow1by1towers = true; moves.allowSprinting = true; moves.scafoldingBlocks = [];
-      bot.pathfinder.setMovements(moves);
-    } catch (e) { console.log('movements fail', e.message); }
-    bot.chat('سلام! من آریاام 🙂');
-    while (outbox.length && bot.entity) { try { bot.chat(outbox.shift()); } catch { break; } }
-  });
+      const refRes = await ghFetch(`/repos/${GH_REPO}/git/ref/heads/${encodeURIComponent(GH_BRANCH)}`);
+      if (!refRes.ok) {
+        console.log('[gh] ref read failed', refRes.status, cleanText(await refRes.text().catch(() => ''), 160));
+        if (refRes.status === 401 || refRes.status === 403 || refRes.status === 404) return false;
+        await sleep(800 * (attempt + 1));
+        continue;
+      }
+      const refJson = await refRes.json();
+      const commitSha = refJson && refJson.object && refJson.object.sha;
+      if (!commitSha) return false;
 
-  bot.on('chat', async (username, message) => {
-    if (username === bot.username) return;
-    console.log('heard:', username + ':', message);
-    const low = message.toLowerCase();
-    if (!low.includes(NAME.toLowerCase()) && !message.startsWith('!')) return;
-    mem.push({ role: 'user', content: username + ': ' + message });
-    const t = await ask(username + ' در چت گفت: ' + message + '\nکوتاه جواب بده.');
-    await say(t);
-  });
+      const commitRes = await ghFetch(`/repos/${GH_REPO}/git/commits/${commitSha}`);
+      if (!commitRes.ok) { console.log('[gh] commit read failed', commitRes.status); await sleep(600); continue; }
+      const commitJson = await commitRes.json();
+      const baseTree = commitJson && commitJson.tree && commitJson.tree.sha;
+      if (!baseTree) return false;
 
-  bot.on('error', (e) => console.log('error', e.message));
-  bot.on('kicked', (r) => console.log('kicked', r));
-  bot.on('end', (r) => { console.log('ended', r, '- reconnecting in 15s'); save(); if (Date.now() > deadline) process.exit(0); setTimeout(connect, 15000); });
+      const blobs = [];
+      for (const f of files) {
+        const blobRes = await ghFetch(`/repos/${GH_REPO}/git/blobs`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ content: f.text, encoding: 'utf-8' })
+        });
+        if (!blobRes.ok) {
+          console.log('[gh] blob failed', f.path, blobRes.status, cleanText(await blobRes.text().catch(() => ''), 160));
+          throw new Error('blob-failed');
+        }
+        const bj = await blobRes.json();
+        blobs.push({ path: f.path, mode: '100644', type: 'blob', sha: bj.sha });
+      }
+
+      const treeRes = await ghFetch(`/repos/${GH_REPO}/git/trees`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ base_tree: baseTree, tree: blobs })
+      });
+      if (!treeRes.ok) {
+        console.log('[gh] tree failed', treeRes.status, cleanText(await treeRes.text().catch(() => ''), 160));
+        throw new Error('tree-failed');
+      }
+      const treeJson = await treeRes.json();
+
+      const newCommitRes = await ghFetch(`/repos/${GH_REPO}/git/commits`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ message, tree: treeJson.sha, parents: [commitSha] })
+      });
+      if (!newCommitRes.ok) {
+        console.log('[gh] commit failed', newCommitRes.status, cleanText(await newCommitRes.text().catch(() => ''), 160));
+        throw new Error('commit-failed');
+      }
+      const newCommitJson = await newCommitRes.json();
+
+      const patchRes = await ghFetch(`/repos/${GH_REPO}/git/refs/heads/${encodeURIComponent(GH_BRANCH)}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sha: newCommitJson.sha, force: false })
+      });
+      if (patchRes.ok) {
+        console.log('[gh] committed', newCommitJson.sha.slice(0, 8), message);
+        return true;
+      }
+      const patchText = cleanText(await patchRes.text().catch(() => ''), 180);
+      console.log('[gh] ref update failed', patchRes.status, patchText);
+      if (patchRes.status === 401 || patchRes.status === 403) return false;
+      // 422 = ref moved (non-fast-forward): retry from fresh head below.
+      await sleep(500 * (attempt + 1));
+    } catch (e) {
+      console.log('[gh] commit error', e.message);
+      await sleep(700 * (attempt + 1));
+    }
+  }
+  return false;
 }
 
-connect();
-burnLoop();
-setInterval(autonomousStep, 7000);
-setTimeout(() => { save(); console.log('time up'); try { bot && bot.quit(); } catch {} setTimeout(() => process.exit(0), 3000); }, MAX_AGE);
+// Fallback: per-file Contents API with current sha (handles missing file and sha conflicts).
+async function ghPutFile(filePath, text, message) {
+  if (!GH_TOKEN) return false;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      let sha = null;
+      const cur = await ghGetFile(filePath);
+      if (cur.ok) sha = cur.sha;
+      else if (!cur.missing) { /* transient read issue; try PUT anyway */ }
+      const body = {
+        message,
+        content: Buffer.from(text, 'utf8').toString('base64'),
+        branch: GH_BRANCH
+      };
+      if (sha) body.sha = sha;
+      const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodePath(filePath)}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) { console.log('[gh] put ok', filePath); return true; }
+      const status = res.status;
+      console.log('[gh] put failed', filePath, status, cleanText(await res.text().catch(() => ''), 180));
+      if (status === 401 || status === 403) return false;
+      if (status === 409 || status === 422) { await sleep(400 * (attempt + 1)); continue; } // sha changed / stale
+      await sleep(600 * (attempt + 1));
+    } catch (e) {
+      console.log('[gh] put error', filePath, e.message);
+      await sleep(600 * (attempt + 1));
+    }
+  }
+  return false;
+}
+
+function brainFiles() {
+  return [
+    { path: 'brain/state.json', text: JSON.stringify(brainState, null, 2) + '\n' },
+    { path: 'brain/long-term.json', text: JSON.stringify(brainLong, null, 2) + '\n' },
+    { path: 'brain/memory.json', text: JSON.stringify(brainMem, null, 2) + '\n' }
+  ];
+}
+
+const committedTexts = new Map();
+let lastRemoteSaveAt = 0;
+let saveChain = Promise.resolve(true);
+
+function saveBrain(reason = 'auto', opts = {}) {
+  const files = brainFiles();
+  // Always keep a local copy first (cheap and works offline).
+  for (const f of files) writeLocalAtomic(path.join(__dirname, f.path), f.text);
+  const run = async () => {
+    if (opts.localOnly) return true;
+    const now = Date.now();
+    const force = opts.forceRemote === true;
+    if (!force && now - lastRemoteSaveAt < REMOTE_SAVE_MIN_MS) return false;
+    if (!GH_TOKEN) {
+      console.log('[brain] local save only (GITHUB_TOKEN missing)');
+      lastRemoteSaveAt = now;
+      return false;
+    }
+    const changed = files.filter((f) => committedTexts.get(f.path) !== f.text);
+    if (!changed.length) { lastRemoteSaveAt = now; return true; }
+    let ok = await ghCommitFiles(changed, `aria: ${reason} [skip ci]`);
+    if (!ok) {
+      console.log('[gh] atomic commit failed; trying per-file Contents API');
+      ok = true;
+      for (const f of changed) {
+        const one = await ghPutFile(f.path, f.text, `aria: ${reason} [skip ci]`);
+        if (!one) ok = false;
+      }
+    }
+    if (ok) {
+      for (const f of changed) committedTexts.set(f.path, f.text);
+      lastRemoteSaveAt = Date.now();
+      console.log('[brain] saved', reason, '->', changed.map((f) => f.path).join(', '));
+    } else {
+      // retry soon without hammering
+      lastRemoteSaveAt = Date.now() - REMOTE_SAVE_MIN_MS + 30000;
+      console.log('[brain] remote save failed; local copy kept');
+    }
+    return ok;
+  };
+  saveChain = saveChain.then(run, run);
+  return saveChain;
+}
+
+function pickNewer(a, b) {
+  const ta = a && a.updatedAt ? Date.parse(a.updatedAt) || 0 : 0;
+  const tb = b && b.updatedAt ? Date.parse(b.updatedAt) || 0 : 0;
+  return tb > ta ? b : a;
+}
+function mergePlaces(a, b) {
+  const map = new Map();
+  for (const p of [...(a || []), ...(b || [])]) {
+    if (!p || typeof p !== 'object') continue;
+    const key = `${p.type || 'place'}:${p.name || ''}`;
+    const old =
