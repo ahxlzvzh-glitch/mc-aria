@@ -5,10 +5,14 @@ on:
   workflow_dispatch:
 permissions:
   actions: write
+  contents: read
+concurrency:
+  group: aria-bot
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,7 +22,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: memory.json
-          key: aria-memory
+          key: aria-memory-${{ github.run_id }}
+          restore-keys: aria-memory-
       - run: node index.js
         env:
           MC_HOST: survivalaiai.play.hosting
@@ -27,9 +32,15 @@ jobs:
           WORKER_URL: https://mycoder-api.polgj595.workers.dev
           WORKER_MODEL: gpt-6-luna
           WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
-          CHAT_MINUTES: "12"
+          BURN_SECONDS: "35"
+          CHAT_EVERY: "3"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: memory
           path: memory.json
+      - name: queue next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run bot.yml --repo "${{ github.repository }}"
