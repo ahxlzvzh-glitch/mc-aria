@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T15:41:41.201Z",
+  "lastSeen": "2026-12-28T15:45:41.205Z",
   "lastRunEnd": null,
   "position": {
     "x": 2,
@@ -29,24 +29,23 @@
     "kills": 29,
     "deaths": 58,
     "placed": 0,
-    "chats": 437,
+    "chats": 438,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T15:41:41.201Z",
+  "updatedAt": "2026-12-28T15:45:41.205Z",
   "parallel": {
-    "now": "بدن: مبارزه با witch + ذخیرهٔ حافظه: ذخیره",
+    "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory",
-      "body"
+      "memory"
     ],
     "queue": [],
     "preempted": 20,
-    "completed": 129,
+    "completed": 131,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
   "ping": 148,
-  "pingAt": "2026-12-28T15:40:55.552Z"
+  "pingAt": "2026-12-28T15:44:55.567Z"
 }
