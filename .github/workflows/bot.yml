@@ -24,11 +24,11 @@ jobs:
           node-version: '20'
       - name: Download index.js
         run: |
-          URL="https://envs.sh/ttP2wRhv.js"
+          URL="https://envs.sh/YyJWMiw2.js"
           curl -fsSL --retry 3 --retry-delay 2 -o index.js "$URL" || { echo "::error::دانلود index.js از $URL شکست خورد"; exit 1; }
           SIZE=$(wc -c < index.js)
           echo "index.js دانلود شد: $SIZE بایت"
-          if [ "$SIZE" -lt 100000 ]; then echo "::error::فایل ناقص است ($SIZE بایت، باید 180110 باشد)"; exit 1; fi
+          if [ "$SIZE" -lt 100000 ]; then echo "::error::فایل ناقص است ($SIZE بایت، باید 187983 باشد)"; exit 1; fi
           node --check index.js || { echo "::error::index.js سینتکس درست ندارد (دانلود ناقص)"; exit 1; }
       - name: Install dependencies
         run: |
@@ -38,9 +38,14 @@ jobs:
         env:
           MC_HOST: survivalaiai.play.hosting
           MC_PORT: '25565'
+          MC_HOST2: survivalaiai.play.hosting
+          MC_PORT2: '56196'
+          MC_HOST3: 62.141.62.24
+          MC_PORT3: '56196'
+          MC_ADDRESSES: survivalaiai.play.hosting:25565,survivalaiai.play.hosting:56196,62.141.62.24:56196
           MC_NAME: AriaAI
           MC_VERSION: '1.21.11'
-          OWNER_NAME: M4_CRV
+          OWNER_NAME: M4_CKV
           WORKER_URL: https://mycoder-api.polgj595.workers.dev
           WORKER_MODEL: deepseek-v4.1-flash-1017
           WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
@@ -54,6 +59,8 @@ jobs:
           AI_URGENT_GAP_MS: '2500'
           AI_MAX_CONCURRENT: '2'
           REMOTE_SAVE_MIN_MS: '120000'
+          RECONNECT_RETRY_MS: '30000'
+          RECONNECT_FAST_WINDOW_MS: '900000'
         run: node index.js
       - name: Backup brain as artifact
         if: always()
