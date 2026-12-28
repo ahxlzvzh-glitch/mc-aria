@@ -4,12 +4,12 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T11:01:40.921Z",
+  "lastSeen": "2026-12-28T11:05:40.925Z",
   "lastRunEnd": null,
   "position": {
-    "x": -10,
-    "y": 85,
-    "z": 25
+    "x": 1,
+    "y": 107,
+    "z": 3
   },
   "home": null,
   "lastShelter": null,
@@ -19,32 +19,31 @@
   "heldItem": null,
   "armor": [],
   "inventory": {},
-  "currentGoal": "idle",
+  "currentGoal": "goto",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
     "kills": 16,
-    "deaths": 31,
+    "deaths": 32,
     "placed": 0,
-    "chats": 350,
+    "chats": 354,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T11:01:40.921Z",
+  "updatedAt": "2026-12-28T11:05:40.925Z",
   "parallel": {
-    "now": "فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
+    "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "brain",
       "memory"
     ],
     "queue": [],
-    "preempted": 2,
-    "completed": 6,
-    "aiActive": 1,
+    "preempted": 3,
+    "completed": 8,
+    "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 148,
-  "pingAt": "2026-12-28T11:00:46.470Z"
+  "ping": 150,
+  "pingAt": "2026-12-28T11:04:46.746Z"
 }

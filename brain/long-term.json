@@ -34,10 +34,17 @@
       "at": "2026-12-28T09:12:40.947Z",
       "lastOk": true,
       "target": "crafting_table"
+    },
+    "goto": {
+      "ok": 0,
+      "fail": 1,
+      "why": "نرسیدم (گیر کردم یا راه بسته بود)",
+      "at": "2026-12-28T11:02:37.457Z",
+      "lastOk": false
     }
   },
   "stats": {
-    "deaths": 31,
+    "deaths": 32,
     "mined": 2,
     "wood": 2,
     "crafted": 2,
@@ -65,11 +72,18 @@
       "z": -2,
       "count": 1,
       "at": "2026-12-28T10:58:49.768Z"
+    },
+    {
+      "x": -14,
+      "y": 64,
+      "z": 31,
+      "count": 1,
+      "at": "2026-12-28T11:02:13.072Z"
     }
   ],
   "runSummaries": [],
   "pendingRequests": [],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T10:15:51.050Z"
+  "updatedAt": "2026-12-28T11:02:37.457Z"
 }
