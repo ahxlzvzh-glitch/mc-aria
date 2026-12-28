@@ -14,9 +14,9 @@
   "learned": {
     "gather_wood": {
       "ok": 0,
-      "fail": 6,
+      "fail": 102,
       "why": "چوبی نزدیکم پیدا نکردم",
-      "at": "2026-12-28T09:14:36.651Z",
+      "at": "2026-12-28T10:15:51.050Z",
       "lastOk": false
     },
     "come": {
@@ -37,7 +37,7 @@
     }
   },
   "stats": {
-    "deaths": 23,
+    "deaths": 24,
     "mined": 2,
     "wood": 2,
     "crafted": 2,
@@ -45,5 +45,5 @@
   },
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T09:14:36.651Z"
+  "updatedAt": "2026-12-28T10:15:51.050Z"
 }
