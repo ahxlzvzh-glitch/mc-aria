@@ -41,6 +41,13 @@
       "why": "نرسیدم (گیر کردم یا راه بسته بود)",
       "at": "2026-12-28T11:02:37.457Z",
       "lastOk": false
+    },
+    "build": {
+      "ok": 0,
+      "fail": 1,
+      "why": "پناه کامل نشد",
+      "at": "2026-12-28T11:32:52.810Z",
+      "lastOk": false
     }
   },
   "stats": {
@@ -85,5 +92,5 @@
   "pendingRequests": [],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T11:02:37.457Z"
+  "updatedAt": "2026-12-28T11:32:52.810Z"
 }
