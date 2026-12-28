@@ -1,7 +1,16 @@
 {
   "name": "mc-aria",
-  "version": "1.0.0",
+  "version": "7.1.0",
+  "private": true,
+  "description": "AriaAI - Minecraft survival bot with a concurrent multi-lane brain (mineflayer)",
   "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "mineflayer": "4.39.1",
     "mineflayer-pathfinder": "2.4.5"
