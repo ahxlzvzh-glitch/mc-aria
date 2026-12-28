@@ -4,17 +4,17 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T10:58:46.946Z",
+  "lastSeen": "2026-12-28T11:01:40.921Z",
   "lastRunEnd": null,
   "position": {
-    "x": 11,
-    "y": 103,
-    "z": -2
+    "x": -10,
+    "y": 85,
+    "z": 25
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 14,
+  "health": 20,
   "food": 20,
   "heldItem": null,
   "armor": [],
@@ -32,18 +32,19 @@
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T10:58:46.946Z",
+  "updatedAt": "2026-12-28T11:01:40.921Z",
   "parallel": {
-    "now": "بدن: مبارزه با enderman",
+    "now": "فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "body"
+      "brain",
+      "memory"
     ],
     "queue": [],
-    "preempted": 1,
-    "completed": 4,
-    "aiActive": 0,
+    "preempted": 2,
+    "completed": 6,
+    "aiActive": 1,
     "aiTotalCalls": 0
   },
   "ping": 148,
-  "pingAt": "2026-12-28T10:58:46.431Z"
+  "pingAt": "2026-12-28T11:00:46.470Z"
 }
