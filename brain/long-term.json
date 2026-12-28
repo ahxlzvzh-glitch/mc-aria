@@ -51,20 +51,20 @@
     }
   },
   "stats": {
-    "deaths": 33,
+    "deaths": 35,
     "mined": 2,
     "wood": 2,
     "crafted": 2,
-    "kills": 19
+    "kills": 20
   },
   "profiles": {},
   "deathSpots": [
     {
-      "x": 14,
+      "x": 9,
       "y": 98,
-      "z": -28,
-      "count": 1,
-      "at": "2026-12-28T10:21:05.257Z"
+      "z": -15,
+      "count": 3,
+      "at": "2026-12-28T11:35:51.669Z"
     },
     {
       "x": 9,
