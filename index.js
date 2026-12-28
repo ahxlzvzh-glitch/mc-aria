@@ -1,7 +1,8 @@
 'use strict';
 
 /*
- * Aria v7 — Minecraft player bot (mineflayer 4.39.1 + mineflayer-pathfinder 2.4.5)
+ * Aria v7.6 — Minecraft player bot (mineflayer 4.39.1 + mineflayer-pathfinder 2.4.5)
+ * v7.6: AI chain = our Worker (auto-discovers path / auth header / model) -> Cloudflare direct (optional) -> freemodel
  * Everything is AI-driven: the bot builds a compact text "view" of the world
  * (coordinates, health, hunger, radar, nearby blocks/entities, inventory, memory)
  * and asks a fast model for the next action as strict JSON. A safe executor runs
@@ -90,11 +91,39 @@ const ENV_MODEL = process.env.MODEL || process.env.WORKER_MODEL || '';
 function uniqueStrings(list) { return [...new Set(list.filter(Boolean).map(String))]; }
 const FALLBACK_MODELS = uniqueStrings([
   ENV_MODEL,
+  ...String(process.env.WORKER_MODELS || '').split(',').map((x) => x.trim()),
   DEFAULT_MODEL,
   'glm-5.3-flash',
   'gpt-6-luna'
 ]);
-
+// v7.6: Cloudflare Workers AI مستقیم (مدل‌های رایگان) — فقط اگر اکانت و توکن در env باشد
+const CF_ACCOUNT_ID = String(process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CF_ACCOUNT_ID || '').trim();
+const CF_API_TOKEN = String(process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN || '').trim();
+const CF_MODELS = uniqueStrings([
+  ...String(process.env.CF_MODELS || process.env.CF_MODEL || '').split(',').map((x) => x.trim()),
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/meta/llama-3.1-8b-instruct'
+]);
+const CF_BASE = 'https://api.cloudflare.com/client/v4/accounts';
+// v7.6: کلیدها داخل خود ورکر هستند؛ پس مدل‌های Workers AI را از طریق همان WORKER_URL صدا می‌زنیم.
+// ترتیب: مدل‌های ورکر (gpt-6-luna که خود ورکر در پیام وضعیتش نشان می‌دهد) → مدل‌های رایگان CF → مدل‌های قدیمی → بدون model (پیش‌فرض خود ورکر).
+const WORKER_CHAT_MODELS = uniqueStrings([
+  ...String(process.env.WORKER_MODELS || '').split(',').map((x) => x.trim()),
+  'gpt-6-luna',                 // مدل پیش‌فرض خود ورکر (پیام وضعیتش: FreeModel(gpt-6-luna) → CF(gemma))
+  ENV_MODEL,
+  'deepseek-v4.1-flash-1017',
+  'glm-5.3-flash',
+  ...CF_MODELS,                 // @cf/meta/... از طریق خود ورکر
+  'cloudflare/@cf/meta/llama-3.1-8b-instruct'
+]).concat([null]);              // null = بدون فیلد model → ورکر خودش پیش‌فرض را می‌زند
+const WORKER_PATHS = uniqueStrings([
+  ...String(process.env.WORKER_PATHS || '').split(',').map((x) => x.trim()),
+  '/v1/chat/completions',
+  '/chat/completions',
+  '/chat',
+  '/api/chat',
+  '/'
+]);
 const AI_MIN_GAP_MS = Number(process.env.AI_MIN_GAP_MS || 15000);
 const AI_URGENT_GAP_MS = Number(process.env.AI_URGENT_GAP_MS || 2500);
 const BURN_SECONDS = Number(process.env.BURN_SECONDS || 30);
@@ -230,7 +259,7 @@ function timeoutSignal(ms) {
 }
 function redact(text) {
   let out = String(text == null ? '' : text);
-  for (const secret of [WORKER_TOKEN, FREEMODEL_KEY, GH_TOKEN]) {
+  for (const secret of [WORKER_TOKEN, FREEMODEL_KEY, GH_TOKEN, CF_API_TOKEN]) {
     if (secret && secret.length >= 6) out = out.split(secret).join('***');
   }
   return out.replace(/\b(ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,})\b/g, '***');
@@ -359,38 +388,4 @@ async function ghGetFile(filePath) {
   }
 }
 
-// One atomic commit for all changed brain files via Git Data API.
-async function ghCommitFiles(files, message) {
-  if (!GH_TOKEN) return false;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const refRes = await ghFetch(`/repos/${GH_REPO}/git/ref/heads/${encodeURIComponent(GH_BRANCH)}`);
-      if (!refRes.ok) {
-        console.log('[gh] ref read failed', refRes.status, cleanText(await refRes.text().catch(() => ''), 160));
-        if (refRes.status === 401 || refRes.status === 403 || refRes.status === 404) return false;
-        await sleep(800 * (attempt + 1));
-        continue;
-      }
-      const refJson = await refRes.json();
-      const commitSha = refJson && refJson.object && refJson.object.sha;
-      if (!commitSha) return false;
-
-      const commitRes = await ghFetch(`/repos/${GH_REPO}/git/commits/${commitSha}`);
-      if (!commitRes.ok) { console.log('[gh] commit read failed', commitRes.status); await sleep(600); continue; }
-      const commitJson = await commitRes.json();
-      const baseTree = commitJson && commitJson.tree && commitJson.tree.sha;
-      if (!baseTree) return false;
-
-      const blobs = [];
-      for (const f of files) {
-        const blobRes = await ghFetch(`/repos/${GH_REPO}/git/blobs`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ content: f.text, encoding: 'utf-8' })
-        });
-        if (!blobRes.ok) {
-          console.log('[gh] blob failed', f.path, blobRes.status, cleanText(await blobRes.text().catch(() => ''), 160));
-          throw new Error('blob-failed');
-        }
-        const bj = await blobRes.json();
-        blobs.push({ path: f.path, mode: '100644', type: 'blob', sha: bj
+// One ato
