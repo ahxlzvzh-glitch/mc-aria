@@ -4,35 +4,38 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T13:11:41.028Z",
+  "lastSeen": "2026-12-28T13:15:41.033Z",
   "lastRunEnd": null,
   "position": {
-    "x": 3,
-    "y": 99,
-    "z": -8
+    "x": 2,
+    "y": 100,
+    "z": -11
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 20,
-  "food": 20,
-  "heldItem": null,
+  "health": 10,
+  "food": 17,
+  "heldItem": "bone",
   "armor": [],
-  "inventory": {},
+  "inventory": {
+    "bone": 2,
+    "arrow": 2
+  },
   "currentGoal": "building",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 26,
+    "kills": 27,
     "deaths": 49,
     "placed": 0,
-    "chats": 399,
+    "chats": 403,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T13:11:41.028Z",
+  "updatedAt": "2026-12-28T13:15:41.033Z",
   "parallel": {
     "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
@@ -40,10 +43,10 @@
     ],
     "queue": [],
     "preempted": 14,
-    "completed": 88,
+    "completed": 90,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 147,
-  "pingAt": "2026-12-28T13:10:53.115Z"
+  "ping": 151,
+  "pingAt": "2026-12-28T13:14:53.158Z"
 }
