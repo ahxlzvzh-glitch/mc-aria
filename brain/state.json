@@ -4,18 +4,18 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T11:17:40.934Z",
+  "lastSeen": "2026-12-28T11:21:40.937Z",
   "lastRunEnd": null,
   "position": {
     "x": 9,
     "y": 102,
-    "z": 4
+    "z": 1
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 11,
-  "food": 14,
+  "health": 2,
+  "food": 16,
   "heldItem": "rotten_flesh",
   "armor": [],
   "inventory": {
@@ -26,27 +26,27 @@
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 18,
+    "kills": 19,
     "deaths": 32,
     "placed": 0,
-    "chats": 359,
+    "chats": 363,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T11:17:40.934Z",
+  "updatedAt": "2026-12-28T11:21:40.937Z",
   "parallel": {
-    "now": "بدن: مبارزه با zombie + ذخیرهٔ حافظه: ذخیره",
+    "now": "بدن: فرار + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
       "memory",
       "body"
     ],
     "queue": [],
-    "preempted": 3,
-    "completed": 8,
+    "preempted": 5,
+    "completed": 11,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
   "ping": 148,
-  "pingAt": "2026-12-28T11:16:46.883Z"
+  "pingAt": "2026-12-28T11:20:46.915Z"
 }
