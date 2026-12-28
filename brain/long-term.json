@@ -37,10 +37,11 @@
     }
   },
   "stats": {
-    "deaths": 10,
+    "deaths": 14,
     "mined": 2,
     "wood": 2,
-    "crafted": 2
+    "crafted": 2,
+    "kills": 5
   },
   "bestTools": {},
   "lastWords": "",

@@ -4,12 +4,12 @@
   "owner": "M4_CKV",
   "runCount": 3,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T09:16:49.156Z",
+  "lastSeen": "2026-12-28T09:20:49.159Z",
   "lastRunEnd": null,
   "position": {
-    "x": 12,
-    "y": 103,
-    "z": -2
+    "x": 1,
+    "y": 101,
+    "z": -8
   },
   "home": null,
   "lastShelter": null,
@@ -24,26 +24,24 @@
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 0,
-    "deaths": 10,
+    "kills": 5,
+    "deaths": 14,
     "placed": 0,
-    "chats": 103,
+    "chats": 147,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T09:16:49.156Z",
+  "updatedAt": "2026-12-28T09:20:49.159Z",
   "parallel": {
-    "now": "بدن: مبارزه با zombie + ذخیرهٔ حافظه: ذخیره + فکر و تصمیم: فکر کردن",
+    "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory",
-      "brain",
-      "body"
+      "memory"
     ],
     "queue": [],
-    "preempted": 13,
-    "completed": 30,
-    "aiActive": 1,
+    "preempted": 18,
+    "completed": 42,
+    "aiActive": 0,
     "aiTotalCalls": 0
   }
 }
