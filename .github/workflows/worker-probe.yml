@@ -1,0 +1,77 @@
+name: Worker Probe
+# یک بار دستی از تب Actions اجرا کن (Run workflow). این ورک‌فلو با WORKER_TOKEN واقعی
+# مسیر/هدر/مدل درست ورکر را پیدا می‌کند و جواب خام را (با توکن ماسک‌شده) چاپ می‌کند.
+# هیچ چیزی را در ریپو تغییر نمی‌دهد و به سرور بازی وصل نمی‌شود.
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe MyCoder worker contract (real WORKER_TOKEN, value masked)
+        env:
+          WORKER_URL: https://mycoder-api.polgj595.workers.dev
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+        run: |
+          cat > probe.mjs <<'JS'
+          const URLBASE = (process.env.WORKER_URL || 'https://mycoder-api.polgj595.workers.dev').replace(/\/+$/, '');
+          const TOKEN = (process.env.WORKER_TOKEN || '').trim();
+          const mask = (s) => { let x = String(s == null ? '' : s); if (TOKEN.length >= 6) x = x.split(TOKEN).join('***'); return x.replace(/\s+/g, ' ').slice(0, 500); };
+          console.log('token present:', TOKEN.length > 0, '| length:', TOKEN.length);
+          if (!TOKEN) { console.log('::error::WORKER_TOKEN secret is empty'); process.exit(1); }
+
+          const call = async (path, headers, body, method = 'POST') => {
+            const ctrl = new AbortController();
+            const tim = setTimeout(() => ctrl.abort(), 25000);
+            try {
+              const res = await fetch(URLBASE + path, { method, headers: { 'content-type': 'application/json', ...headers }, body: method === 'POST' ? JSON.stringify(body) : undefined, signal: ctrl.signal });
+              const raw = await res.text().catch(() => '');
+              clearTimeout(tim);
+              return { status: res.status, raw };
+            } catch (e) { clearTimeout(tim); return { status: 0, raw: '', err: (e && e.message) || String(e) }; }
+          };
+          const line = (label, r) => console.log(`${label} -> HTTP ${r.status} | ${r.err || mask(r.raw)}`);
+          const AUTH = {
+            'x-mycoder-password': { 'x-mycoder-password': TOKEN },
+            'authorization-bearer': { authorization: 'Bearer ' + TOKEN },
+            'both': { authorization: 'Bearer ' + TOKEN, 'x-mycoder-password': TOKEN }
+          };
+          const msgs = [{ role: 'user', content: 'فقط یک کلمه جواب بده: سلام' }];
+
+          line('GET /', await call('/', {}, null, 'GET'));
+
+          let authName = null, firstRaw = '';
+          for (const [n, h] of Object.entries(AUTH)) {
+            const r = await call('/v1/chat/completions', h, { model: 'gpt-6-luna', messages: msgs, stream: false, max_tokens: 16 });
+            line(`AUTH ${n} (model gpt-6-luna)`, r);
+            if (r.status === 200 && r.raw && !/MyCoder OK/.test(r.raw)) { authName = n; firstRaw = r.raw; break; }
+          }
+
+          if (!authName) {
+            console.log('--- auth headers rejected on /v1/chat/completions; trying body password and other paths');
+            for (const b of [{ password: TOKEN, messages: msgs }, { password: TOKEN, prompt: msgs[0].content }]) {
+              line('BODY password @ /v1/chat/completions', await call('/v1/chat/completions', {}, b));
+            }
+            for (const path of ['/chat/completions', '/chat', '/api/chat', '/']) {
+              line(`X-MyCoder-Password @ ${path}`, await call(path, AUTH['x-mycoder-password'], { model: 'gpt-6-luna', messages: msgs, stream: false }));
+            }
+          } else {
+            console.log(`=== AUTH OK: ${authName}`);
+            console.log('=== RAW ANSWER AT /v1/chat/completions:', mask(firstRaw));
+            for (const path of ['/chat/completions', '/chat', '/api/chat', '/']) {
+              line(`PATH ${path} [${authName}]`, await call(path, AUTH[authName], { model: 'gpt-6-luna', messages: msgs, stream: false, max_tokens: 16 }));
+            }
+            for (const model of ['', 'deepseek-v4.1-flash-1017', 'glm-5.3-flash', '@cf/meta/llama-3.1-8b-instruct']) {
+              const body = { messages: msgs, stream: false, max_tokens: 16 };
+              if (model) body.model = model;
+              line(`MODEL ${model || '(none)'} [${authName}]`, await call('/v1/chat/completions', AUTH[authName], body));
+            }
+          }
+          JS
+          node probe.mjs
