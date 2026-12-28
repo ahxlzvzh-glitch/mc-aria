@@ -51,7 +51,7 @@
     }
   },
   "stats": {
-    "deaths": 82,
+    "deaths": 83,
     "mined": 2,
     "wood": 2,
     "crafted": 2,
@@ -63,14 +63,14 @@
       "chats": 0,
       "relation": "تیم/دوست",
       "online": true,
-      "lastSeenAt": "2026-12-28T21:59:31.037Z"
+      "lastSeenAt": "2026-12-28T22:02:35.825Z"
     },
     "pol_m4_ckv": {
       "name": "pol_M4_CKV",
       "chats": 0,
       "relation": "ناشناس",
       "online": true,
-      "lastSeenAt": "2026-12-28T21:59:31.037Z"
+      "lastSeenAt": "2026-12-28T22:02:35.824Z"
     }
   },
   "deathSpots": [
@@ -82,11 +82,11 @@
       "at": "2026-12-28T21:57:25.877Z"
     },
     {
-      "x": 4,
-      "y": 74,
-      "z": 33,
-      "count": 4,
-      "at": "2026-12-28T19:35:42.502Z"
+      "x": -7,
+      "y": 60,
+      "z": 35,
+      "count": 5,
+      "at": "2026-12-28T22:02:40.566Z"
     },
     {
       "x": -7,
