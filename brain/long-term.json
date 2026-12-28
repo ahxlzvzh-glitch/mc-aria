@@ -18,14 +18,31 @@
       "why": "چوبی نزدیکم پیدا نکردم",
       "at": "2026-12-28T09:09:53.309Z",
       "lastOk": false
+    },
+    "come": {
+      "ok": 2,
+      "fail": 0,
+      "why": "دارم میام پیشت",
+      "at": "2026-12-28T09:12:38.638Z",
+      "lastOk": true,
+      "target": "M4_CKV"
+    },
+    "craft": {
+      "ok": 2,
+      "fail": 0,
+      "why": "ساخت crafting_table",
+      "at": "2026-12-28T09:12:40.947Z",
+      "lastOk": true,
+      "target": "crafting_table"
     }
   },
   "stats": {
-    "deaths": 2,
+    "deaths": 7,
     "mined": 2,
-    "wood": 2
+    "wood": 2,
+    "crafted": 2
   },
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T09:10:13.258Z"
+  "updatedAt": "2026-12-28T09:12:40.947Z"
 }
