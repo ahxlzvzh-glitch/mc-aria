@@ -4,47 +4,49 @@
   "owner": "M4_CKV",
   "runCount": 7,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T15:37:41.199Z",
+  "lastSeen": "2026-12-28T15:41:41.201Z",
   "lastRunEnd": null,
   "position": {
-    "x": 0,
-    "y": 105,
-    "z": -5
+    "x": 2,
+    "y": 99,
+    "z": -10
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 20,
-  "food": 20,
-  "heldItem": null,
+  "health": 15,
+  "food": 16,
+  "heldItem": "string",
   "armor": [],
-  "inventory": {},
+  "inventory": {
+    "string": 2
+  },
   "currentGoal": "goto",
   "mode": "free",
   "stats": {
     "mined": 2,
     "crafted": 2,
-    "kills": 28,
+    "kills": 29,
     "deaths": 58,
     "placed": 0,
-    "chats": 435,
+    "chats": 437,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T15:37:41.199Z",
+  "updatedAt": "2026-12-28T15:41:41.201Z",
   "parallel": {
-    "now": "فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
+    "now": "بدن: مبارزه با witch + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "brain",
-      "memory"
+      "memory",
+      "body"
     ],
     "queue": [],
     "preempted": 20,
-    "completed": 128,
-    "aiActive": 1,
+    "completed": 129,
+    "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 149,
-  "pingAt": "2026-12-28T15:36:55.522Z"
+  "ping": 148,
+  "pingAt": "2026-12-28T15:40:55.552Z"
 }
