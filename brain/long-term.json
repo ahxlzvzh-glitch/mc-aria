@@ -37,10 +37,10 @@
     },
     "goto": {
       "ok": 4,
-      "fail": 5,
-      "why": "رسیدم به (-8,100,11)",
-      "at": "2026-12-28T21:55:37.899Z",
-      "lastOk": true
+      "fail": 6,
+      "why": "نرسیدم (گیر کردم یا راه بسته بود)",
+      "at": "2026-12-28T22:03:04.967Z",
+      "lastOk": false
     },
     "build": {
       "ok": 0,
@@ -63,14 +63,14 @@
       "chats": 0,
       "relation": "تیم/دوست",
       "online": true,
-      "lastSeenAt": "2026-12-28T22:02:35.825Z"
+      "lastSeenAt": "2026-12-28T22:05:31.041Z"
     },
     "pol_m4_ckv": {
       "name": "pol_M4_CKV",
       "chats": 0,
       "relation": "ناشناس",
       "online": true,
-      "lastSeenAt": "2026-12-28T22:02:35.824Z"
+      "lastSeenAt": "2026-12-28T22:05:31.041Z"
     }
   },
   "deathSpots": [
@@ -159,7 +159,7 @@
   ],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-28T21:55:37.899Z",
+  "updatedAt": "2026-12-28T22:03:04.967Z",
   "aiDown": {
     "at": "2026-12-28T21:54:12.672Z",
     "kind": "quota402",

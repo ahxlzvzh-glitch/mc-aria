@@ -4,23 +4,21 @@
   "owner": "M4_CKV",
   "runCount": 9,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-28T22:02:36.497Z",
+  "lastSeen": "2026-12-28T22:05:31.041Z",
   "lastRunEnd": "2026-12-28T16:42:45.259Z",
   "position": {
-    "x": -7,
-    "y": 60,
-    "z": 35
+    "x": 10,
+    "y": 102,
+    "z": 5
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 9,
+  "health": 20,
   "food": 20,
-  "heldItem": "dirt",
+  "heldItem": null,
   "armor": [],
-  "inventory": {
-    "dirt": 3
-  },
+  "inventory": {},
   "currentGoal": "goto",
   "mode": "free",
   "stats": {
@@ -34,19 +32,19 @@
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-28T22:02:36.497Z",
+  "updatedAt": "2026-12-28T22:05:31.041Z",
   "parallel": {
-    "now": "بدن: مبارزه با drowned + فکر و تصمیم: فکر کردن",
+    "now": "فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
       "brain",
-      "body"
+      "memory"
     ],
     "queue": [],
-    "preempted": 0,
-    "completed": 50,
+    "preempted": 1,
+    "completed": 52,
     "aiActive": 1,
     "aiTotalCalls": 1
   },
   "ping": 148,
-  "pingAt": "2026-12-28T22:02:35.825Z"
+  "pingAt": "2026-12-28T22:04:36.032Z"
 }
