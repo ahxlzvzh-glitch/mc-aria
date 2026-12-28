@@ -1,46 +1,71 @@
-name: aria-bot
+name: Aria Bot
+
 on:
-  schedule:
-    - cron: "0 */6 * * *"
   workflow_dispatch:
-permissions:
-  actions: write
-  contents: read
+  schedule:
+    - cron: '0 */6 * * *'
+
 concurrency:
   group: aria-bot
   cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
 jobs:
-  run:
+  play:
     runs-on: ubuntu-latest
     timeout-minutes: 358
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repo
+        uses: actions/checkout@v4
         with:
-          node-version: 20
-      - run: npm install --no-audit --no-fund
-      - uses: actions/cache@v4
+          fetch-depth: 0
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
         with:
-          path: memory.json
-          key: aria-memory-${{ github.run_id }}
-          restore-keys: aria-memory-
-      - run: node index.js
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run Aria (AI bot)
         env:
           MC_HOST: survivalaiai.play.hosting
-          MC_PORT: "25565"
+          MC_PORT: '25565'
           MC_NAME: AriaAI
+          MC_VERSION: '1.21.11'
+          OWNER_NAME: M4_CRV
           WORKER_URL: https://mycoder-api.polgj595.workers.dev
-          WORKER_MODEL: gpt-6-luna
+          WORKER_MODEL: deepseek-v4.1-flash-1017
           WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
-          BURN_SECONDS: "35"
-          CHAT_EVERY: "3"
-      - uses: actions/upload-artifact@v4
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          MODEL: deepseek-v4.1-flash-1017
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MAX_MINUTES: '350'
+          BURN_SECONDS: '30'
+          AI_MIN_GAP_MS: '15000'
+          AI_URGENT_GAP_MS: '2500'
+          AI_MAX_CONCURRENT: '2'
+          REMOTE_SAVE_MIN_MS: '120000'
+        run: node index.js
+
+      - name: Backup brain as artifact
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: memory
-          path: memory.json
-      - name: queue next run
+          name: aria-brain-${{ github.run_number }}
+          path: brain/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Queue next run
         if: always()
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run bot.yml --repo "${{ github.repository }}"
+        run: |
+          gh workflow run bot.yml --repo "${{ github.repository }}"
