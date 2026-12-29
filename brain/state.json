@@ -4,12 +4,12 @@
   "owner": "M4_CKV",
   "runCount": 10,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T04:33:11.529Z",
+  "lastSeen": "2026-12-29T04:37:11.534Z",
   "lastRunEnd": "2026-12-29T03:38:33.228Z",
   "position": {
-    "x": -5,
-    "y": 108,
-    "z": 3
+    "x": -12,
+    "y": 103,
+    "z": -1
   },
   "home": null,
   "lastShelter": null,
@@ -27,16 +27,17 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 626,
+    "chats": 628,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T04:33:11.529Z",
+  "updatedAt": "2026-12-29T04:37:11.534Z",
   "parallel": {
-    "now": "ذخیرهٔ حافظه: ذخیره",
+    "now": "بدن: مبارزه با zombie + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory"
+      "memory",
+      "body"
     ],
     "queue": [],
     "preempted": 4,
@@ -44,6 +45,6 @@
     "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 164,
-  "pingAt": "2026-12-29T04:32:16.803Z"
+  "ping": 167,
+  "pingAt": "2026-12-29T04:36:16.850Z"
 }
