@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 10,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T06:49:11.696Z",
+  "lastSeen": "2026-12-29T06:53:11.701Z",
   "lastRunEnd": "2026-12-29T03:38:33.228Z",
   "position": {
     "x": -12,
@@ -31,23 +31,24 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 655,
+    "chats": 657,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T06:49:11.696Z",
+  "updatedAt": "2026-12-29T06:53:11.701Z",
   "parallel": {
-    "now": "ذخیرهٔ حافظه: ذخیره",
+    "now": "بدن: مبارزه با creeper + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory"
+      "memory",
+      "body"
     ],
     "queue": [],
     "preempted": 11,
-    "completed": 56,
+    "completed": 57,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 312,
-  "pingAt": "2026-12-29T06:48:17.542Z"
+  "ping": 203,
+  "pingAt": "2026-12-29T06:52:17.554Z"
 }
