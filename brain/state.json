@@ -4,22 +4,22 @@
   "owner": "M4_CKV",
   "runCount": 12,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T16:14:35.394Z",
+  "lastSeen": "2026-12-29T16:18:35.396Z",
   "lastRunEnd": "2026-12-29T15:17:50.216Z",
   "position": {
     "x": -16,
-    "y": 89,
+    "y": 93,
     "z": 0
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
   "health": 20,
-  "food": 5,
+  "food": 4,
   "heldItem": "diorite",
   "armor": [],
   "inventory": {
-    "diorite": 24,
+    "diorite": 16,
     "gravel": 4,
     "totem_of_undying": 4
   },
@@ -31,12 +31,12 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 713,
+    "chats": 716,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T16:14:35.394Z",
+  "updatedAt": "2026-12-29T16:18:35.396Z",
   "parallel": {
     "now": "بدن: مبارزه با spider + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
@@ -49,6 +49,6 @@
     "aiActive": 0,
     "aiTotalCalls": 95
   },
-  "ping": 184,
-  "pingAt": "2026-12-29T16:13:40.350Z"
+  "ping": 162,
+  "pingAt": "2026-12-29T16:17:40.369Z"
 }
