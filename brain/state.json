@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 10,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T05:53:11.629Z",
+  "lastSeen": "2026-12-29T05:57:11.634Z",
   "lastRunEnd": "2026-12-29T03:38:33.228Z",
   "position": {
     "x": -12,
@@ -31,23 +31,25 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 640,
+    "chats": 645,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T05:53:11.629Z",
+  "updatedAt": "2026-12-29T05:57:11.634Z",
   "parallel": {
-    "now": "ذخیرهٔ حافظه: ذخیره",
+    "now": "بدن: فرار + فکر و تصمیم: واکنش فوری + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory"
+      "brain",
+      "memory",
+      "body"
     ],
     "queue": [],
-    "preempted": 4,
-    "completed": 37,
-    "aiActive": 0,
+    "preempted": 5,
+    "completed": 40,
+    "aiActive": 1,
     "aiTotalCalls": 0
   },
-  "ping": 165,
-  "pingAt": "2026-12-29T05:52:17.211Z"
+  "ping": 164,
+  "pingAt": "2026-12-29T05:56:17.233Z"
 }
