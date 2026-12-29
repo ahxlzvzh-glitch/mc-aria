@@ -44,9 +44,9 @@
     },
     "build": {
       "ok": 0,
-      "fail": 1,
+      "fail": 2,
       "why": "پناه کامل نشد",
-      "at": "2026-12-28T11:32:52.810Z",
+      "at": "2026-12-29T04:38:55.641Z",
       "lastOk": false
     }
   },
@@ -63,7 +63,7 @@
       "chats": 0,
       "relation": "تیم/دوست",
       "online": true,
-      "lastSeenAt": "2026-12-29T04:37:11.534Z"
+      "lastSeenAt": "2026-12-29T04:41:11.540Z"
     },
     "pol_m4_ckv": {
       "name": "pol_M4_CKV",
@@ -170,7 +170,7 @@
   ],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-29T04:26:48.399Z",
+  "updatedAt": "2026-12-29T04:38:55.641Z",
   "aiDown": {
     "at": "2026-12-28T21:54:12.672Z",
     "kind": "quota402",

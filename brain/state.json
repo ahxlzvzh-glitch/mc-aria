@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 10,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T04:37:11.534Z",
+  "lastSeen": "2026-12-29T04:41:11.540Z",
   "lastRunEnd": "2026-12-29T03:38:33.228Z",
   "position": {
     "x": -12,
@@ -14,12 +14,16 @@
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 20,
-  "food": 20,
-  "heldItem": null,
+  "health": 19,
+  "food": 17,
+  "heldItem": "diorite",
   "armor": [],
-  "inventory": {},
-  "currentGoal": "goto",
+  "inventory": {
+    "diorite": 40,
+    "gravel": 4,
+    "totem_of_undying": 5
+  },
+  "currentGoal": "building",
   "mode": "free",
   "stats": {
     "mined": 2,
@@ -27,24 +31,24 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 628,
+    "chats": 630,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T04:37:11.534Z",
+  "updatedAt": "2026-12-29T04:41:11.540Z",
   "parallel": {
-    "now": "بدن: مبارزه با zombie + ذخیرهٔ حافظه: ذخیره",
+    "now": "فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory",
-      "body"
+      "brain",
+      "memory"
     ],
     "queue": [],
     "preempted": 4,
-    "completed": 22,
-    "aiActive": 0,
+    "completed": 24,
+    "aiActive": 1,
     "aiTotalCalls": 0
   },
-  "ping": 167,
-  "pingAt": "2026-12-29T04:36:16.850Z"
+  "ping": 164,
+  "pingAt": "2026-12-29T04:40:16.895Z"
 }
