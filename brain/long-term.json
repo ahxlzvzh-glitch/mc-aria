@@ -175,17 +175,32 @@
       "at": "2026-12-29T15:18:34.850Z"
     }
   ],
-  "pendingRequests": [],
+  "pendingRequests": [
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "intent": "",
+      "at": "2026-12-29T20:01:18.482Z",
+      "atMs": 1798574478482
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "intent": "",
+      "at": "2026-12-29T20:02:20.785Z",
+      "atMs": 1798574540785
+    }
+  ],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-29T19:50:14.764Z",
+  "updatedAt": "2026-12-29T20:02:20.785Z",
   "aiDown": {
     "at": "2026-12-28T21:54:12.672Z",
     "kind": "quota402",
     "err": "worker/v1/chat/completions bearer model=cloudflare/@cf/meta/llama-3.1-8b-instruct -> timeout (12000ms)",
-    "lastTo": "M4_CKV",
-    "lastReply": "سلام",
-    "lastReplyAtMs": 1798494852672,
-    "lastReplyAt": "2026-12-28T21:54:12.672Z"
+    "lastTo": "Usage",
+    "lastReply": "/register <password> <password> (Passwords must match)",
+    "lastReplyAtMs": 1798574552778,
+    "lastReplyAt": "2026-12-29T20:02:32.778Z"
   }
 }

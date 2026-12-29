@@ -2,16 +2,6 @@
   "version": 7,
   "summary": "",
   "events": [
-    "[19:14] وضعیت: پینگ 162ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:15] وضعیت: پینگ 170ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:16] وضعیت: پینگ 163ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:17] وضعیت: پینگ 172ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:18] وضعیت: پینگ 163ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:19] وضعیت: پینگ 161ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:20] وضعیت: پینگ 181ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:21] وضعیت: پینگ 162ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:22] وضعیت: پینگ 161ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:23] وضعیت: پینگ 165ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
     "[19:24] وضعیت: پینگ 289ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
     "[19:25] وضعیت: پینگ 169ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
     "[19:26] وضعیت: پینگ 227ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
@@ -51,7 +41,17 @@
     "[19:54] وضعیت: پینگ 189ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
     "[19:55] وضعیت: پینگ 219ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
     "[19:56] وضعیت: پینگ 161ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
-    "[19:57] وضعیت: پینگ 161ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس"
+    "[19:57] وضعیت: پینگ 161ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
+    "[19:58] وضعیت: پینگ 173ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
+    "[19:59] وضعیت: پینگ 213ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
+    "[20:00] سرور الان آفلاینه (پروکسی play.hosting گفت: {\"type\":\"string\",\"value\":\"Server closed\"}). هر 30 ثانیه دوباره امتحان می‌کنم؛ منتظرم روشن شه.",
+    "[20:01] کتابخانه‌های کمکی: tool، collectblock، pvp، armor، autoeat، projectile",
+    "[20:01] دوباره به سرور وصل شدم",
+    "[20:01] هم‌زمان: پیام چت گرفتم + فکر می‌کنم",
+    "[20:01] وضعیت: پینگ 0ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس",
+    "[20:01] هم‌زمان: فکر و تصمیم: فکر کردن + جواب چت: پاسخ هوشمند",
+    "[20:02] هم‌زمان: پیام چت گرفتم + فکر می‌کنم",
+    "[20:02] وضعیت: پینگ 162ms | جان 10/20 | گرسنگی 4/20 | صف بدن 0 | AI 95 تماس"
   ],
   "chat": [
     {
@@ -118,7 +118,142 @@
       "from": "M4_CKV",
       "text": "بیا",
       "at": "2026-12-28T21:53:11.645Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:17.656Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:20.378Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:23.373Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:26.370Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:29.370Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:32.370Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:35.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:38.373Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:41.370Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:44.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:47.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:50.371Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:53.371Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:56.371Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:01:59.370Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:02.370Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:05.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:08.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:11.371Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:14.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:17.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:20.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:23.371Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:26.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:29.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:32.369Z"
+    },
+    {
+      "from": "Usage",
+      "text": "/register <password> <password> (Passwords must match)",
+      "at": "2026-12-29T20:02:35.369Z"
     }
   ],
-  "updatedAt": "2026-12-29T19:57:46.214Z"
+  "updatedAt": "2026-12-29T20:02:35.369Z"
 }
