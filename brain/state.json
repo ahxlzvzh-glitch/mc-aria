@@ -4,12 +4,12 @@
   "owner": "M4_CKV",
   "runCount": 10,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T07:57:11.818Z",
+  "lastSeen": "2026-12-29T08:01:11.823Z",
   "lastRunEnd": "2026-12-29T03:38:33.228Z",
   "position": {
-    "x": -16,
-    "y": 81,
-    "z": 1
+    "x": -17,
+    "y": 88,
+    "z": -1
   },
   "home": null,
   "lastShelter": null,
@@ -19,7 +19,7 @@
   "heldItem": "diorite",
   "armor": [],
   "inventory": {
-    "diorite": 35,
+    "diorite": 25,
     "gravel": 4,
     "totem_of_undying": 4
   },
@@ -31,25 +31,24 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 669,
+    "chats": 672,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T07:57:11.818Z",
+  "updatedAt": "2026-12-29T08:01:11.823Z",
   "parallel": {
-    "now": "بدن: مبارزه با spider + فکر و تصمیم: فکر کردن + ذخیرهٔ حافظه: ذخیره",
+    "now": "بدن: مبارزه با spider + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "brain",
       "memory",
       "body"
     ],
     "queue": [],
     "preempted": 11,
     "completed": 85,
-    "aiActive": 1,
+    "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 163,
-  "pingAt": "2026-12-29T07:56:19.131Z"
+  "ping": 165,
+  "pingAt": "2026-12-29T08:00:19.205Z"
 }
