@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 9,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T00:41:31.175Z",
+  "lastSeen": "2026-12-29T00:45:31.178Z",
   "lastRunEnd": "2026-12-28T16:42:45.259Z",
   "position": {
     "x": -6,
@@ -32,19 +32,18 @@
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T00:41:31.175Z",
+  "updatedAt": "2026-12-29T00:45:31.178Z",
   "parallel": {
-    "now": "بدن: مبارزه با phantom + ذخیرهٔ حافظه: ذخیره",
+    "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory",
-      "body"
+      "memory"
     ],
     "queue": [],
     "preempted": 3,
-    "completed": 67,
+    "completed": 68,
     "aiActive": 0,
     "aiTotalCalls": 1
   },
   "ping": 146,
-  "pingAt": "2026-12-29T00:41:06.739Z"
+  "pingAt": "2026-12-29T00:45:06.772Z"
 }
