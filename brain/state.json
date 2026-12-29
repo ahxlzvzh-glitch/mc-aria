@@ -4,18 +4,18 @@
   "owner": "M4_CKV",
   "runCount": 9,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T01:41:31.224Z",
+  "lastSeen": "2026-12-29T01:45:31.237Z",
   "lastRunEnd": "2026-12-28T16:42:45.259Z",
   "position": {
-    "x": -7,
-    "y": 95,
-    "z": 24
+    "x": -13,
+    "y": 70,
+    "z": 29
   },
   "home": null,
   "lastShelter": null,
   "dimension": "overworld",
-  "health": 9,
-  "food": 16,
+  "health": 1,
+  "food": 15,
   "heldItem": null,
   "armor": [],
   "inventory": {},
@@ -27,24 +27,23 @@
     "kills": 40,
     "deaths": 86,
     "placed": 0,
-    "chats": 574,
+    "chats": 580,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T01:41:31.224Z",
+  "updatedAt": "2026-12-29T01:45:31.237Z",
   "parallel": {
-    "now": "بدن: مبارزه با phantom + ذخیرهٔ حافظه: ذخیره",
+    "now": "ذخیرهٔ حافظه: ذخیره",
     "lanes": [
-      "memory",
-      "body"
+      "memory"
     ],
     "queue": [],
-    "preempted": 3,
-    "completed": 77,
+    "preempted": 5,
+    "completed": 96,
     "aiActive": 0,
     "aiTotalCalls": 1
   },
-  "ping": 152,
-  "pingAt": "2026-12-29T01:41:07.209Z"
+  "ping": 178,
+  "pingAt": "2026-12-29T01:45:07.487Z"
 }
