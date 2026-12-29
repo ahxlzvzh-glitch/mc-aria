@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 12,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T16:10:35.392Z",
+  "lastSeen": "2026-12-29T16:14:35.394Z",
   "lastRunEnd": "2026-12-29T15:17:50.216Z",
   "position": {
     "x": -16,
@@ -31,12 +31,12 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 709,
+    "chats": 713,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T16:10:35.392Z",
+  "updatedAt": "2026-12-29T16:14:35.394Z",
   "parallel": {
     "now": "بدن: مبارزه با spider + ذخیرهٔ حافظه: ذخیره",
     "lanes": [
@@ -49,6 +49,6 @@
     "aiActive": 0,
     "aiTotalCalls": 95
   },
-  "ping": 162,
-  "pingAt": "2026-12-29T16:09:40.329Z"
+  "ping": 184,
+  "pingAt": "2026-12-29T16:13:40.350Z"
 }
