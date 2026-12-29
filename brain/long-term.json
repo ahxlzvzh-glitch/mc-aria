@@ -45,9 +45,9 @@
     },
     "build": {
       "ok": 0,
-      "fail": 23,
+      "fail": 24,
       "why": "پناه کامل نشد",
-      "at": "2026-12-29T17:50:13.937Z",
+      "at": "2026-12-29T18:10:14.260Z",
       "lastOk": false
     },
     "idle": {
@@ -178,7 +178,7 @@
   "pendingRequests": [],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-29T17:50:13.937Z",
+  "updatedAt": "2026-12-29T18:10:14.260Z",
   "aiDown": {
     "at": "2026-12-28T21:54:12.672Z",
     "kind": "quota402",
