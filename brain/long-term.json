@@ -51,10 +51,10 @@
       "lastOk": false
     },
     "idle": {
-      "ok": 77,
+      "ok": 93,
       "fail": 0,
       "why": "حالم خوب، کاری لازم نیست",
-      "at": "2026-12-29T15:34:31.500Z",
+      "at": "2026-12-29T15:37:52.422Z",
       "lastOk": true
     }
   },
@@ -178,7 +178,7 @@
   "pendingRequests": [],
   "bestTools": {},
   "lastWords": "",
-  "updatedAt": "2026-12-29T15:34:31.500Z",
+  "updatedAt": "2026-12-29T15:37:52.422Z",
   "aiDown": {
     "at": "2026-12-28T21:54:12.672Z",
     "kind": "quota402",
