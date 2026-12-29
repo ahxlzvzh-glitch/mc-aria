@@ -4,8 +4,8 @@
   "owner": "M4_CKV",
   "runCount": 11,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T15:16:49.842Z",
-  "lastRunEnd": "2026-12-29T09:28:14.137Z",
+  "lastSeen": "2026-12-29T15:17:50.216Z",
+  "lastRunEnd": "2026-12-29T15:17:50.216Z",
   "position": {
     "x": -17,
     "y": 88,
@@ -36,12 +36,10 @@
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T15:16:49.842Z",
+  "updatedAt": "2026-12-29T15:17:50.216Z",
   "parallel": {
-    "now": "ذخیرهٔ حافظه: ذخیره",
-    "lanes": [
-      "memory"
-    ],
+    "now": "",
+    "lanes": [],
     "queue": [],
     "preempted": 0,
     "completed": 0,
@@ -49,5 +47,5 @@
     "aiTotalCalls": 0
   },
   "ping": 132,
-  "pingAt": "2026-12-29T15:16:05.715Z"
+  "pingAt": "2026-12-29T15:17:05.717Z"
 }
