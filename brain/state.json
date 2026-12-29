@@ -4,7 +4,7 @@
   "owner": "M4_CKV",
   "runCount": 11,
   "firstSeen": "2026-12-28T08:33:19.492Z",
-  "lastSeen": "2026-12-29T09:28:48.872Z",
+  "lastSeen": "2026-12-29T09:32:49.540Z",
   "lastRunEnd": "2026-12-29T09:28:14.137Z",
   "position": {
     "x": -17,
@@ -23,7 +23,7 @@
     "gravel": 4,
     "totem_of_undying": 4
   },
-  "currentGoal": "building",
+  "currentGoal": "idle",
   "mode": "free",
   "stats": {
     "mined": 2,
@@ -31,21 +31,23 @@
     "kills": 46,
     "deaths": 97,
     "placed": 0,
-    "chats": 684,
+    "chats": 685,
     "sleeps": 0,
     "shelters": 0,
     "decisions": 0
   },
-  "updatedAt": "2026-12-29T09:28:48.872Z",
+  "updatedAt": "2026-12-29T09:32:49.540Z",
   "parallel": {
-    "now": "",
-    "lanes": [],
+    "now": "ذخیرهٔ حافظه: ذخیره",
+    "lanes": [
+      "memory"
+    ],
     "queue": [],
-    "preempted": 11,
-    "completed": 85,
+    "preempted": 0,
+    "completed": 0,
     "aiActive": 0,
     "aiTotalCalls": 0
   },
-  "ping": 163,
-  "pingAt": "2026-12-29T09:27:19.745Z"
+  "ping": 132,
+  "pingAt": "2026-12-29T09:31:54.384Z"
 }
